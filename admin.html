@@ -6,38 +6,97 @@
 <div class="admin-tabs"><button type="button" id="showOrdersTab" class="active">Manage Orders</button><button type="button" id="showPricesTab" class="secondary">Manage Prices</button></div><div id="adminOrdersPanel"><section class="panel"><div class="row"><h2>Orders Date-wise</h2><span class="muted">हर तारीख के ऑर्डर अलग, क्रम संख्या के साथ</span></div><div id="orders">Loading...</div></section></div><section id="adminPricesPanel" class="panel hidden"><h2>Manage Product Prices</h2><p class="muted">Change retailer price, MRP and stock. Saved rates are used by the retailer ordering page and order total calculation.</p><div id="products">Loading...</div></section></section></main><footer class="foot">© 2026 SNRB ENTERPRISES · Private Admin Portal</footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script><script>const db=window.supabase.createClient("https://sfkmrbokbbtrmndwspnv.supabase.co","sb_publishable_UYu1hUzIXPIzW1RNd1BzuQ_TzM6kpIx");function esc(v){return String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;", "\"":"&quot;"}[c]));}function say(id,t){document.getElementById(id).textContent=t;}</script>
 <script>
 let adminUser=null;
-async function requireAdmin(){const {data:{session}}=await db.auth.getSession();adminUser=session?.user||null;if(!adminUser){document.getElementById("adminLogin").classList.remove("hidden");document.getElementById("adminDashboard").classList.add("hidden");return false;}if(adminUser.app_metadata?.role!=="admin"||adminUser.email?.toLowerCase()!=="snrbenterprises@gmail.com"){await db.auth.signOut();adminUser=null;document.getElementById("adminLogin").classList.remove("hidden");document.getElementById("adminDashboard").classList.add("hidden");say("adminStatus","Access denied. This portal is restricted to the verified SNRB Owner Admin account.");return false;}document.getElementById("adminLogin").classList.add("hidden");document.getElementById("adminDashboard").classList.remove("hidden");say("adminStatus","Secure Admin session active.");await loadAdmin();return true;}
-function showAdminTab(tab){const orders=tab==="orders";document.getElementById("adminOrdersPanel").classList.toggle("hidden",!orders);document.getElementById("adminPricesPanel").classList.toggle("hidden",orders);document.getElementById("showOrdersTab").classList.toggle("active",orders);document.getElementById("showOrdersTab").classList.toggle("secondary",!orders);document.getElementById("showPricesTab").classList.toggle("active",!orders);document.getElementById("showPricesTab").classList.toggle("secondary",orders);}
-document.getElementById("showOrdersTab").addEventListener("click",()=>showAdminTab("orders"));document.getElementById("showPricesTab").addEventListener("click",()=>showAdminTab("prices"));
-async function loadAdmiasync function loadAdmin(){
-const [or,prod]=await Promise.all([
-db.from("orders").select("*,order_items(*)").order("created_at",{ascending:false}).limit(500),
-db.from("products").select("*").order("category").order("name")
-]);
-const ob=document.getElementById("orders"),pb=document.getElementById("products");
-function orderDateKey(value){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));}
-function orderDateLabel(key){const [y,m,d]=key.split("-").map(Number);return new Date(Date.UTC(y,m-1,d,6)).toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"});}
-if(or.error)ob.textContent=or.error.message;else{
-const groups={};
-(or.data||[]).forEach(o=>{const key=orderDateKey(o.created_at);(groups[key]??=[]).push(o);});
-const dates=Object.keys(groups).sort((a,b)=>b.localeCompare(a));
-ob.innerHTML=dates.map(key=>{
-const dayOrders=groups[key].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-return '<section class="item"><div class="row"><h3>'+orderDateLabel(key)+'</h3><strong>'+dayOrders.length+' Orders</strong></div>'+
-dayOrders.map((o,index)=>'<div class="item"><strong>'+(index+1)+'. '+esc(o.shop_name_snapshot||"Shop not named")+' · Order #'+esc(o.order_number)+'</strong><small>'+esc(o.contact_phone_snapshot)+' · '+new Date(o.created_at).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",second:"2-digit"})+'</small><ul>'+
-(o.order_items||[]).map(i=>"<li>"+esc(i.product_name_snapshot)+" · "+esc(i.pack_size_snapshot)+" × "+i.quantity+"</li>").join("")+
-'</ul><label>Order status</label><select id="status'+o.id+'"><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="processing">Processing</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select><div class="actions"><button onclick="saveOrder('+JSON.stringify(o.id)+')">Update Order</button><button class="danger" onclick="deleteOrder('+JSON.stringify(o.id)+','+JSON.stringify(String(o.order_number))+')">Delete Order</button></div></div>').join("")+'</section>';
-}).join("")||"No orders yet.";
+async function requireAdmin(){
+  try{
+    const {data:{session},error}=await db.auth.getSession();
+    if(error) throw error;
+    adminUser=session?.user||null;
+    if(!adminUser){document.getElementById("adminLogin").classList.remove("hidden");document.getElementById("adminDashboard").classList.add("hidden");return false;}
+    if(adminUser.app_metadata?.role!=="admin"||adminUser.email?.toLowerCase()!=="snrbenterprises@gmail.com"){
+      await db.auth.signOut();adminUser=null;
+      document.getElementById("adminLogin").classList.remove("hidden");document.getElementById("adminDashboard").classList.add("hidden");
+      say("adminStatus","Access denied. This portal is restricted to the verified SNRB Owner Admin account.");return false;
+    }
+    document.getElementById("adminLogin").classList.add("hidden");document.getElementById("adminDashboard").classList.remove("hidden");
+    say("adminStatus","Secure Admin session active.");await loadAdmin();return true;
+  }catch(err){say("adminStatus","Admin session check failed: "+err.message);return false;}
 }
-(or.data||[]).forEach(o=>{const e=document.getElementById("status"+o.id);if(e)e.value=o.status;});
-if(prod.error)pb.textContent=prod.error.message;else pb.innerHTML=(prod.data||[]).map(p=>'<div class="item"><strong>'+esc(p.name)+' · '+esc(p.pack_size)+'</strong><div class="grid"><div><label>Retailer price (₹)</label><input id="price'+p.id+'" type="number" min="0" step=".01" value="'+(p.retailer_price??"")+'"></div><div><label>MRP (₹)</label><input id="mrp'+p.id+'" type="number" min="0" step=".01" value="'+(p.mrp??"")+'"></div><div><label>Stock quantity</label><input id="stock'+p.id+'" type="number" min="0" step="1" value="'+(p.stock_qty??"")+'"></div></div><button onclick="saveProduct('+JSON.stringify(p.id)+')">Save Price / Stock</button></div>').join("");
-}ailer(id){const shop_name=document.getElementById("shop"+id).value.trim(),contact_name=document.getElementById("contact"+id).value.trim(),phone=document.getElementById("phone"+id).value.trim(),delivery_address=document.getElementById("address"+id).value.trim(),approval_status=document.getElementById("approval"+id).value;if(!shop_name||!contact_name||!phone||!delivery_address){say("adminStatus","Please fill all retailer profile fields.");return;}const {error}=await db.from("retailer_profiles").update({shop_name,contact_name,phone,delivery_address,approval_status}).eq("user_id",id);say("adminStatus",error?"Retailer profile update failed: "+error.message:"Retailer profile updated successfully.");if(!error)await loadAdmin();}
-async function removeRetailer(id){if(!confirm("Remove this retailer profile? Previous orders will be kept. This retailer will no longer be able to place orders through this profile."))return;const {error}=await db.from("retailer_profiles").delete().eq("user_id",id);say("adminStatus",error?"Retailer profile removal failed: "+error.message:"Retailer profile removed. Previous orders are preserved.");if(!error)await loadAdmin();}
-async function saveOrder(id){const value=document.getElementById("status"+id).value;const {error}=await db.from("orders").update({status:value}).eq("id",id);say("adminStatus",error?"Order update failed: "+error.message:"Order status updated.");if(!error)await loadAdmin();}
-async function deleteOrder(id,number){if(!confirm("Permanently delete Order #"+number+" and its order items? This cannot be undone."))return;const {error}=await db.from("orders").delete().eq("id",id);say("adminStatus",error?"Order deletion failed: "+error.message:"Order #"+number+" and its items were deleted.");if(!error)await loadAdmin();}
-async function saveProduct(id){const price=document.getElementById("price"+id).value,mrp=document.getElementById("mrp"+id).value,stock=document.getElementById("stock"+id).value;const {error}=await db.from("products").update({retailer_price:price===""?null:Number(price),mrp:mrp===""?null:Number(mrp),stock_qty:stock===""?null:Number(stock)}).eq("id",id);say("adminStatus",error?"Product update failed: "+error.message:"Product price / stock saved.");if(!error)await loadAdmin();}
-document.getElementById("adminLoginForm").addEventListener("submit",async e=>{e.preventDefault();const b=document.getElementById("adminLoginBtn");b.disabled=true;b.textContent="Signing in...";say("adminStatus","Checking Owner Admin credentials...");try{const {data,error}=await db.auth.signInWithPassword({email:document.getElementById("adminEmail").value.trim(),password:document.getElementById("adminPassword").value});if(error)throw error;if(data.user?.app_metadata?.role!=="admin"||data.user.email?.toLowerCase()!=="snrbenterprises@gmail.com"){await db.auth.signOut();throw new Error("Access denied. This account is not the authorized Owner Admin.");}adminUser=data.user;document.getElementById("adminLogin").classList.add("hidden");document.getElementById("adminDashboard").classList.remove("hidden");say("adminStatus","Login successful. Loading dashboard data...");b.disabled=false;b.textContent="Secure Admin Login";try{await loadAdmin();say("adminStatus","Secure Admin session active.");}catch(loadErr){say("adminStatus","Login successful, but dashboard data could not load: "+loadErr.message+" Please refresh once.");}}catch(err){say("adminStatus","Admin login failed: "+err.message);b.disabled=false;b.textContent="Secure Admin Login";}});
-document.getElementById("adminLogout").addEventListener("click",async()=>{await db.auth.signOut();adminUser=null;document.getElementById("adminDashboard").classList.add("hidden");document.getElementById("adminLogin").classList.remove("hidden");say("adminStatus","You are logged out.");});
-db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){adminUser=null;document.getElementById("adminDashboard").classList.add("hidden");document.getElementById("adminLogin").classList.remove("hidden");}});
+function showAdminTab(tab){
+  const orders=tab==="orders";
+  document.getElementById("adminOrdersPanel").classList.toggle("hidden",!orders);
+  document.getElementById("adminPricesPanel").classList.toggle("hidden",orders);
+  document.getElementById("showOrdersTab").classList.toggle("active",orders);
+  document.getElementById("showOrdersTab").classList.toggle("secondary",!orders);
+  document.getElementById("showPricesTab").classList.toggle("active",!orders);
+  document.getElementById("showPricesTab").classList.toggle("secondary",orders);
+}
+document.getElementById("showOrdersTab").addEventListener("click",()=>showAdminTab("orders"));
+document.getElementById("showPricesTab").addEventListener("click",()=>showAdminTab("prices"));
+async function loadAdmin(){
+  const [or,prod]=await Promise.all([
+    db.from("orders").select("*,order_items(*)").order("created_at",{ascending:false}).limit(500),
+    db.from("products").select("*").order("category").order("name")
+  ]);
+  const ob=document.getElementById("orders"),pb=document.getElementById("products");
+  function orderDateKey(value){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));}
+  function orderDateLabel(key){const [y,m,d]=key.split("-").map(Number);return new Date(Date.UTC(y,m-1,d,6)).toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"});}
+  if(or.error) ob.textContent=or.error.message;
+  else{
+    const groups={};
+    (or.data||[]).forEach(o=>{const key=orderDateKey(o.created_at);(groups[key]??=[]).push(o);});
+    const dates=Object.keys(groups).sort((x,y)=>y.localeCompare(x));
+    ob.innerHTML=dates.map(key=>{
+      const dayOrders=groups[key].sort((x,y)=>new Date(x.created_at)-new Date(y.created_at));
+      return '<section class="item"><div class="row"><h3>'+orderDateLabel(key)+'</h3><strong>'+dayOrders.length+' Orders</strong></div>'+
+        dayOrders.map((o,index)=>'<div class="item"><strong>'+(index+1)+'. '+esc(o.shop_name_snapshot||"Shop not named")+' · Order #'+esc(o.order_number)+'</strong><small>'+esc(o.contact_phone_snapshot)+' · '+new Date(o.created_at).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",second:"2-digit"})+'</small><ul>'+
+        (o.order_items||[]).map(i=>"<li>"+esc(i.product_name_snapshot)+" · "+esc(i.pack_size_snapshot)+" × "+i.quantity+"</li>").join("")+
+        '</ul><label>Order status</label><select id="status'+o.id+'"><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="processing">Processing</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select><div class="actions"><button onclick="saveOrder('+JSON.stringify(o.id)+')">Update Order</button><button class="danger" onclick="deleteOrder('+JSON.stringify(o.id)+','+JSON.stringify(String(o.order_number))+')">Delete Order</button></div></div>').join("")+
+        '</section>';
+    }).join("")||"No orders yet.";
+  }
+  (or.data||[]).forEach(o=>{const e=document.getElementById("status"+o.id);if(e)e.value=o.status;});
+  if(prod.error)pb.textContent=prod.error.message;
+  else pb.innerHTML=(prod.data||[]).map(p=>'<div class="item"><strong>'+esc(p.name)+' · '+esc(p.pack_size)+'</strong><div class="grid"><div><label>Retailer price (₹)</label><input id="price'+p.id+'" type="number" min="0" step=".01" value="'+(p.retailer_price??"")+'"></div><div><label>MRP (₹)</label><input id="mrp'+p.id+'" type="number" min="0" step=".01" value="'+(p.mrp??"")+'"></div><div><label>Stock quantity</label><input id="stock'+p.id+'" type="number" min="0" step="1" value="'+(p.stock_qty??"")+'"></div></div><button onclick="saveProduct('+JSON.stringify(p.id)+')">Save Price / Stock</button></div>').join("");
+}
+async function saveOrder(id){
+  const value=document.getElementById("status"+id).value;
+  const {error}=await db.from("orders").update({status:value}).eq("id",id);
+  say("adminStatus",error?"Order update failed: "+error.message:"Order status updated.");
+  if(!error)await loadAdmin();
+}
+async function deleteOrder(id,number){
+  if(!confirm("Permanently delete Order #"+number+" and its order items? This cannot be undone."))return;
+  const {error}=await db.from("orders").delete().eq("id",id);
+  say("adminStatus",error?"Order deletion failed: "+error.message:"Order #"+number+" and its items were deleted.");
+  if(!error)await loadAdmin();
+}
+async function saveProduct(id){
+  const price=document.getElementById("price"+id).value,mrp=document.getElementById("mrp"+id).value,stock=document.getElementById("stock"+id).value;
+  const {error}=await db.from("products").update({retailer_price:price===""?null:Number(price),mrp:mrp===""?null:Number(mrp),stock_qty:stock===""?null:Number(stock)}).eq("id",id);
+  say("adminStatus",error?"Product update failed: "+error.message:"Product price / stock saved.");
+  if(!error)await loadAdmin();
+}
+document.getElementById("adminLoginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const b=document.getElementById("adminLoginBtn");b.disabled=true;b.textContent="Signing in...";
+  say("adminStatus","Checking Owner Admin credentials...");
+  try{
+    const {data,error}=await db.auth.signInWithPassword({email:document.getElementById("adminEmail").value.trim(),password:document.getElementById("adminPassword").value});
+    if(error)throw error;
+    if(data.user?.app_metadata?.role!=="admin"||data.user.email?.toLowerCase()!=="snrbenterprises@gmail.com"){
+      await db.auth.signOut();throw new Error("Access denied. This account is not the authorized Owner Admin.");
+    }
+    adminUser=data.user;document.getElementById("adminLogin").classList.add("hidden");document.getElementById("adminDashboard").classList.remove("hidden");
+    say("adminStatus","Login successful. Loading dashboard data...");
+    await loadAdmin();say("adminStatus","Secure Admin session active.");
+  }catch(err){say("adminStatus","Admin login failed: "+err.message);}
+  finally{b.disabled=false;b.textContent="Secure Admin Login";}
+});
+document.getElementById("adminLogout").addEventListener("click",async()=>{
+  await db.auth.signOut();adminUser=null;document.getElementById("adminDashboard").classList.add("hidden");document.getElementById("adminLogin").classList.remove("hidden");say("adminStatus","You are logged out.");
+});
+db.auth.onAuthStateChange(event=>{
+  if(event==="SIGNED_OUT"){adminUser=null;document.getElementById("adminDashboard").classList.add("hidden");document.getElementById("adminLogin").classList.remove("hidden");}
+});
 requireAdmin();
 </script></body></html>
