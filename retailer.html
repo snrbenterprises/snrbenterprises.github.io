@@ -13,12 +13,12 @@
 <script>
 const WHATSAPP_NUMBER="919709880185";
 const products=[
-{name:"Cow Milk",pack:"500 gm",category:"Milk"},
-{name:"Cow Milk",pack:"1 Kg",category:"Milk"},
-{name:"ST Milk",pack:"500 gm",category:"Milk"},
-{name:"ST Milk",pack:"1 Kg",category:"Milk"},
-{name:"Full Creams GOLD",pack:"500 gm",category:"Milk"},
-{name:"Full Creams GOLD",pack:"1 Kg",category:"Milk"},
+{name:"Cow Milk",pack:"500 gm",category:"Milk",cratePieces:28,cratePrice:840},
+{name:"Cow Milk",pack:"1 Kg",category:"Milk",cratePieces:14,cratePrice:840},
+{name:"ST Milk",pack:"500 gm",category:"Milk",cratePieces:28,cratePrice:756},
+{name:"ST Milk",pack:"1 Kg",category:"Milk",cratePieces:14,cratePrice:756},
+{name:"Full Creams GOLD",pack:"500 gm",category:"Milk",cratePieces:28,cratePrice:980},
+{name:"Full Creams GOLD",pack:"1 Kg",category:"Milk",cratePieces:14,cratePrice:980},
 {name:"Dahi",pack:"200 gm",category:"Dahi"},
 {name:"Dahi",pack:"400 gm",category:"Dahi"},
 {name:"Dahi",pack:"1 Kg",category:"Dahi"},
@@ -28,11 +28,11 @@ const products=[
 ];
 let cart=[];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function renderProducts(){const term=document.getElementById("search").value.trim().toLowerCase();const list=products.map((p,i)=>({...p,id:i})).filter(p=>(p.name+" "+p.pack+" "+p.category).toLowerCase().includes(term));document.getElementById("catalog").innerHTML=list.map(p=>'<article class="product"><h3>'+esc(p.name)+'</h3><p>'+esc(p.category)+' · '+esc(p.pack)+'</p><label>Quantity</label><input id="qty'+p.id+'" type="number" min="1" max="999" value="1"><br><button class="add" type="button" onclick="add('+p.id+')">Add to Order</button></article>').join("")||'<p class="empty">Product nahi mila.</p>';}
+function renderProducts(){const term=document.getElementById("search").value.trim().toLowerCase();const list=products.map((p,i)=>({...p,id:i})).filter(p=>(p.name+" "+p.pack+" "+p.category).toLowerCase().includes(term));document.getElementById("catalog").innerHTML=list.map(p=>'<article class="product"><h3>'+esc(p.name)+'</h3><p>'+esc(p.category)+' · '+esc(p.pack)+'</p>'+(p.category==="Milk"?'<p><strong>1 Crate = '+p.cratePieces+' pieces</strong></p><p><strong>Demo crate rate: ₹'+p.cratePrice+'</strong></p><small class="muted">Temporary rate — changeable</small><label>Number of Crates</label>':'<label>Quantity</label>')+'<input id="qty'+p.id+'" type="number" min="1" max="999" value="1"><br><button class="add" type="button" onclick="add('+p.id+')">Add to Order</button></article>').join("")||'<p class="empty">Product nahi mila.</p>';}
 function add(id){const p=products[id],qty=Math.max(1,Math.min(999,Number(document.getElementById("qty"+id).value)||1)),old=cart.find(x=>x.id===id);if(old)old.qty+=qty;else cart.push({...p,id,qty});renderCart();}
 function removeItem(id){cart=cart.filter(x=>x.id!==id);renderCart();}
-function renderCart(){document.getElementById("cart").innerHTML=cart.length?cart.map(p=>'<div class="cartrow"><span><strong>'+esc(p.name)+'</strong><br><small>'+esc(p.pack)+' × '+p.qty+'</small></span><button class="remove" type="button" onclick="removeItem('+p.id+')">Remove</button></div>').join(""):'<p class="empty">Abhi cart khaali hai. Catalogue se products add karein.</p>';}
+function renderCart(){document.getElementById("cart").innerHTML=cart.length?cart.map(p=>'<div class="cartrow"><span><strong>'+esc(p.name)+'</strong><br><small>'+esc(p.pack)+(p.category==="Milk"?' · '+p.qty+' crate = '+(p.qty*p.cratePieces)+' pieces · ₹'+(p.qty*p.cratePrice):' × '+p.qty)+'</small></span><button class="remove" type="button" onclick="removeItem('+p.id+')">Remove</button></div>').join("")+'<p><strong>Milk crate total: ₹'+cart.filter(p=>p.category==="Milk").reduce((s,p)=>s+p.qty*p.cratePrice,0)+'</strong></p>':'<p class="empty">Abhi cart khaali hai. Catalogue se products add karein.</p>';}
 document.getElementById("search").addEventListener("input",renderProducts);
-document.getElementById("orderForm").addEventListener("submit",e=>{e.preventDefault();if(!cart.length){alert("Pehle catalogue se kam se kam ek product add karein.");return;}const shop=document.getElementById("shop").value.trim(),contact=document.getElementById("contact").value.trim(),phone=document.getElementById("phone").value.trim(),address=document.getElementById("address").value.trim(),notes=document.getElementById("notes").value.trim();let msg="*NEW RETAILER ORDER - SNRB ENTERPRISES*\n\n*Shop:* "+shop+"\n*Contact:* "+contact+"\n*Mobile:* "+phone+"\n*Delivery Address:* "+address+"\n\n*ORDER ITEMS*\n"+cart.map((p,i)=>(i+1)+". "+p.name+" ("+p.pack+") × "+p.qty).join("\n")+"\n\n*Note:* "+(notes||"None")+"\n\nPlease confirm rate, availability and delivery.";window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank");});
+document.getElementById("orderForm").addEventListener("submit",e=>{e.preventDefault();if(!cart.length){alert("Pehle catalogue se kam se kam ek product add karein.");return;}const shop=document.getElementById("shop").value.trim(),contact=document.getElementById("contact").value.trim(),phone=document.getElementById("phone").value.trim(),address=document.getElementById("address").value.trim(),notes=document.getElementById("notes").value.trim();let msg="*NEW RETAILER ORDER - SNRB ENTERPRISES*\n\n*Shop:* "+shop+"\n*Contact:* "+contact+"\n*Mobile:* "+phone+"\n*Delivery Address:* "+address+"\n\n*ORDER ITEMS*\n"+cart.map((p,i)=>(i+1)+". "+p.name+" ("+p.pack+")"+(p.category==="Milk"?" — "+p.qty+" crate × "+p.cratePieces+" pieces = "+(p.qty*p.cratePieces)+" pieces; ₹"+(p.qty*p.cratePrice):" × "+p.qty)).join("\n")+"\n\n*Milk crate total (temporary demo rates): ₹"+cart.filter(p=>p.category==="Milk").reduce((s,p)=>s+p.qty*p.cratePrice,0)+"*\n\n*Note:* "+(notes||"None")+"\n\nPlease confirm rate, availability and delivery.";window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank");});
 renderProducts();renderCart();
 </script></body></html>
