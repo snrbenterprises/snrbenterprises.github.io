@@ -76,7 +76,7 @@ footer{background:#033522;color:#d9e9df;padding:20px 0;font-size:.86rem}.foot{di
 </div>
 <div id="userArea" class="hidden">
 <div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h3 id="welcomeUser">Your Account</h3><span id="approvalBadge" class="status-pill">Loading account status</span></div><button id="logoutBtn" class="secondary">Logout</button></div>
-<form id="profileForm" class="auth-grid"><div><label>Shop name</label><input id="profileShop" required><label>Contact person</label><input id="profileContact" required></div><div><label>Mobile</label><input id="profilePhone" required><label>Delivery address</label><textarea id="profileAddress" rows="2" required></textarea></div><div><button type="submit">Save Account Details</button></div></form>
+<form id="profileForm" class="auth-grid"><div><label>Shop name</label><input id="profileShop" required><label>Contact person</label><input id="profileContact" required></div><div><label>Mobile</label><input id="profilePhone" required><label>Delivery address</label><textarea id="profileAddress" rows="2" required></textarea></div><div><button id="saveProfileBtn" type="submit">Save Account Details</button><p id="profileSaveStatus" class="muted" role="status"></p></div></form>
 </div>
 <div class="panel" style="margin-top:16px"><h3>My Order History</h3><div id="myOrders" class="muted">Login to view your orders.</div></div>
 <div id="adminArea" class="hidden">
@@ -127,11 +127,15 @@ async function sendRetailerOrder(){
  cart=[];renderCart();document.getElementById('orderNotes').value='';msg('Order #'+data+' has been saved successfully. You can view it in My Order History.');await loadMyOrders();document.getElementById('retailer').scrollIntoView({behavior:'smooth'});
 }
 async function refreshAuth(){
- const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;
+ let {data:{session}}=await db.auth.getSession();
+ if(session?.user?.email?.toLowerCase()==='snrbenterprises@gmail.com' && session.user.app_metadata?.role!=='admin'){
+   const refreshed=await db.auth.refreshSession(); if(refreshed.data?.session) session=refreshed.data.session;
+ }
+ currentUser=session?.user||null;
  document.getElementById('authArea').classList.toggle('hidden',!!currentUser);
  document.getElementById('userArea').classList.toggle('hidden',!currentUser);
  if(!currentUser){currentProfile=null;isAdmin=false;document.getElementById('adminArea').classList.add('hidden');return;}
- isAdmin=currentUser.app_metadata?.role==='admin';
+ isAdmin=currentUser.app_metadata?.role==='admin' && currentUser.email?.toLowerCase()==='snrbenterprises@gmail.com';
  const {data:profile,error}=await db.from('retailer_profiles').select('*').eq('user_id',currentUser.id).single();
  if(error){msg('Could not load retailer profile: '+error.message);return;}
  currentProfile=profile;
@@ -171,7 +175,7 @@ async function saveProduct(id){const price=document.getElementById('price-'+id).
 document.getElementById('ownerSignupForm').addEventListener('submit',async e=>{e.preventDefault();const password=document.getElementById('ownerPassword').value;const {data,error}=await db.auth.signUp({email:'snrbenterprises@gmail.com',password,options:{data:{shop_name:'SNRB ENTERPRISES',contact_name:'RUPESH KUMAR',phone:'',delivery_address:'Saharsa, Bihar'}}});msg(error?'Owner registration failed: '+error.message:(data.session?'Owner Admin account created. Admin Dashboard is ready.':'Owner registration submitted. Verify snrbenterprises@gmail.com, then login using the Retailer Login box above. Your verified owner email receives Admin access automatically.'));if(data.session)await refreshAuth();});
 document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:document.getElementById('loginEmail').value.trim(),password:document.getElementById('loginPassword').value});msg(error?'Login failed: '+error.message:'Login successful.');if(!error)await refreshAuth();});
 document.getElementById('signupForm').addEventListener('submit',async e=>{e.preventDefault();const email=document.getElementById('signupEmail').value.trim(),password=document.getElementById('signupPassword').value;const meta={shop_name:document.getElementById('signupShop').value.trim(),contact_name:document.getElementById('signupContact').value.trim(),phone:document.getElementById('signupPhone').value.trim(),delivery_address:document.getElementById('signupAddress').value.trim()};const {data,error}=await db.auth.signUp({email,password,options:{data:meta}});msg(error?'Registration failed: '+error.message:(data.session?'Account created. Await SNRB approval.':'Registration submitted. Please verify your email, then login.'));if(data.session)await refreshAuth();});
-document.getElementById('profileForm').addEventListener('submit',async e=>{e.preventDefault();const updates={shop_name:document.getElementById('profileShop').value.trim(),contact_name:document.getElementById('profileContact').value.trim(),phone:document.getElementById('profilePhone').value.trim(),delivery_address:document.getElementById('profileAddress').value.trim()};const {error}=await db.from('retailer_profiles').update(updates).eq('user_id',currentUser.id);msg(error?'Profile update failed: '+error.message:'Account details saved.');if(!error)await refreshAuth();});
+document.getElementById('profileForm').addEventListener('submit',async e=>{e.preventDefault();const btn=document.getElementById('saveProfileBtn'),status=document.getElementById('profileSaveStatus');btn.disabled=true;btn.textContent='Saving...';status.textContent='Saving your account details...';try{const updates={shop_name:document.getElementById('profileShop').value.trim(),contact_name:document.getElementById('profileContact').value.trim(),phone:document.getElementById('profilePhone').value.trim(),delivery_address:document.getElementById('profileAddress').value.trim()};const {data,error}=await db.from('retailer_profiles').update(updates).eq('user_id',currentUser.id).select().maybeSingle();if(error)throw error;if(!data)throw new Error('No profile row was updated. Please sign out and sign in again.');status.textContent='Account details saved successfully.';msg('Account details saved successfully.');currentProfile=data;}catch(err){status.textContent='Save failed: '+(err.message||'Please try again.');msg('Profile update failed: '+(err.message||'Please try again.'));}finally{btn.disabled=false;btn.textContent='Save Account Details';}});
 document.getElementById('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();await refreshAuth();msg('You are logged out.');});
 document.getElementById('productSearch').addEventListener('input',e=>renderCatalogue(e.target.value));
 document.getElementById('year').textContent=new Date().getFullYear();
