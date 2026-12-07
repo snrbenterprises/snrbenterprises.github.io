@@ -39,10 +39,14 @@ footer{background:#033522;color:#d9e9df;padding:20px 0;font-size:.86rem}.foot{di
 .catalog-disclaimer{font-size:.8rem;color:var(--muted);margin:14px 0 0}
 @media(max-width:560px){.cart-fields{grid-template-columns:1fr}.cart-row{grid-template-columns:1fr auto}.cart-row .cart-actions{grid-column:2}}
 
+
+.account-section{background:#f7fbf8}.account-wrap{max-width:980px;margin:auto}.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 18px #173f2008}.panel h3{color:var(--dark);margin:0 0 12px}.panel input,.panel textarea,.panel select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;margin:5px 0 10px;font:inherit}.panel button,.admin-action{border:0;border-radius:9px;background:var(--green);color:#fff;padding:11px 15px;font-weight:800;cursor:pointer}.panel button.secondary{background:#eaf7ef;color:var(--dark)}.muted{color:var(--muted);font-size:.88rem}.status-pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#edf4ef;color:var(--dark);font-size:.78rem;font-weight:800}.order-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:white}.order-card h4{margin:0 0 6px;color:var(--dark)}.order-card ul{padding-left:18px;margin:8px 0}.admin-list{display:grid;gap:10px}.admin-row{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px}.admin-row select,.admin-row input{padding:9px;border:1px solid var(--line);border-radius:8px}.hidden{display:none!important}.notice{padding:11px 13px;background:var(--mint);border-radius:10px;color:var(--dark);margin:10px 0;font-size:.9rem}
+@media(max-width:700px){.auth-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="#home"><img src="snrb-logo.png" alt="SNRB logo" onerror="this.style.display='none'"><span>SNRB ENTERPRISES<small>MOTHER DAIRY DISTRIBUTOR · SAHARSA</small></span></a><nav><a href="#home">Home</a><a href="#about">About</a><a href="#products">Products</a><a href="#services">Services</a><a href="#contact">Contact</a></nav></div></header>
+<header><div class="wrap nav"><a class="brand" href="#home"><img src="snrb-logo.png" alt="SNRB logo" onerror="this.style.display='none'"><span>SNRB ENTERPRISES<small>MOTHER DAIRY DISTRIBUTOR · SAHARSA</small></span></a><nav><a href="#home">Home</a><a href="#about">About</a><a href="#products">Products</a><a href="#services">Services</a><a href="#contact">Contact</a><a href="#retailer">Retailer Login</a></nav></div></header>
 <main>
 <section class="hero" id="home"><div class="wrap hero-grid"><div><div class="eyebrow">Your local dairy distribution partner</div><h1>Freshness for every home and shop.</h1><p class="lead">Welcome to SNRB ENTERPRISES, your Mother Dairy distribution partner in Saharsa, Bihar. Explore our dairy product categories and contact us for retailer supply and availability.</p><div class="actions"><a class="btn" href="#products">Explore Products</a><a class="btn alt" href="https://wa.me/919709880185?text=Hello%20SNRB%20ENTERPRISES%2C%20I%20want%20to%20enquire%20about%20dairy%20products." target="_blank" rel="noopener">WhatsApp Enquiry</a></div></div><div class="hero-photo" role="img" aria-label="Fresh milk"><div class="hero-label">Everyday Dairy Essentials<small>Quality · Trust · Service</small></div></div></div></section>
 <div class="strip"><div class="wrap"><span>Saharsa, Bihar</span><span>Retailer Enquiries Welcome</span><span>Direct WhatsApp Contact</span></div></div>
@@ -55,66 +59,122 @@ footer{background:#033522;color:#d9e9df;padding:20px 0;font-size:.86rem}.foot{di
 <h3>🛒 Your Order Cart</h3>
 <div id="cartItems" class="cart-empty">Your cart is empty. Add products to prepare a retailer order.</div>
 <div class="cart-fields">
-<input id="buyerName" placeholder="Shop / Customer name" aria-label="Shop or customer name">
-<input id="buyerPhone" inputmode="tel" placeholder="Your mobile number" aria-label="Your mobile number">
-<input id="buyerAddress" placeholder="Delivery area / address" aria-label="Delivery area or address">
+<input id="orderNotes" placeholder="Order note (optional)" aria-label="Order note">
 </div>
-<button class="cart-send" type="button" onclick="sendRetailerOrder()">Send Order Request on WhatsApp</button>
-<p class="catalog-disclaimer">This cart prepares a WhatsApp order request only. SNRB ENTERPRISES will confirm local stock, final pack options, rates, delivery and order acceptance directly. No online payment is collected on this website.</p>
+<button class="cart-send" type="button" onclick="sendRetailerOrder()">Place Order (Login Required)</button>
+<p class="catalog-disclaimer">Orders are saved securely in your account. SNRB ENTERPRISES will confirm availability, final rates and delivery. No online payment is collected here.</p>
 </div><p class="note">Photos are illustrative category images, not verified Mother Dairy pack shots. Product brand, pack size, price and availability must be confirmed with SNRB ENTERPRISES before ordering.</p></div></section>
 <section id="about"><div class="wrap about"><div class="about-img" role="img" aria-label="Dairy farm"></div><div><div class="eyebrow">About our business</div><h2>Serving Saharsa with care</h2><p>SNRB ENTERPRISES is a Mother Dairy distribution business based in Saharsa, Bihar. We aim to connect local retailers and customers with everyday dairy products through dependable service and clear communication.</p><div class="ticks"><span>✓ Local Saharsa presence</span><span>✓ Retailer enquiries</span><span>✓ Product range updates</span><span>✓ Direct WhatsApp contact</span></div></div></div></section>
 <section class="services" id="services"><div class="wrap"><div class="head"><div class="eyebrow">How we help</div><h2>Distribution & Retailer Support</h2><p>Contact us for product and supply enquiries.</p></div><div class="service-grid"><div class="service"><div class="ico">🥛</div><h3>Dairy Product Distribution</h3><p>Enquire about Mother Dairy product categories and current availability.</p></div><div class="service"><div class="ico">🏪</div><h3>Retailer Supply Enquiries</h3><p>Local shopkeepers can contact us for supply details and ordering information.</p></div><div class="service"><div class="ico">💬</div><h3>Direct Assistance</h3><p>Call or WhatsApp us for product details, stock and business enquiries.</p></div></div></div></section>
 <section class="contact" id="contact"><div class="wrap"><div class="head"><div class="eyebrow" style="color:#9fe0b3">Get in touch</div><h2>Contact SNRB ENTERPRISES</h2><p>For retailer supply, product availability and business enquiries.</p></div><div class="contact-grid"><div class="contact-box"><h3>Business Details</h3><p><strong>Business:</strong> SNRB ENTERPRISES</p><p><strong>Business:</strong> Mother Dairy Distribution</p><p><strong>Location:</strong> Saharsa, Bihar, India</p><p><strong>Phone:</strong> <a href="tel:+919709880185">+91 97098 80185</a></p></div><div class="contact-box"><h3>We are one message away</h3><p>Ask about product range, stock, pack sizes and retailer supply.</p><a class="btn" href="https://wa.me/919709880185" target="_blank" rel="noopener">WhatsApp Us</a><a class="btn" href="tel:+919709880185">Call Now</a></div></div></div></section>
+
+<section id="retailer" class="account-section"><div class="wrap account-wrap">
+<div class="head"><div class="eyebrow">Retailer portal</div><h2>Retailer Login & Order Account</h2><p>Create an account to request orders and view your order history.</p></div>
+<div id="authArea" class="auth-grid">
+<div class="panel"><h3>Retailer Login</h3><form id="loginForm"><label>Email address</label><input id="loginEmail" type="email" autocomplete="email" required><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" required><button type="submit">Login</button></form></div>
+<div class="panel"><h3>New Retailer Registration</h3><form id="signupForm"><label>Shop name</label><input id="signupShop" required><label>Contact person</label><input id="signupContact" required><label>Mobile number</label><input id="signupPhone" inputmode="tel" required><label>Delivery address / area</label><textarea id="signupAddress" rows="2" required></textarea><label>Email address</label><input id="signupEmail" type="email" autocomplete="email" required><label>Create password</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required><button type="submit">Create Retailer Account</button></form><p class="muted">Account approval by SNRB ENTERPRISES is required before placing orders.</p></div>
+</div>
+<div id="userArea" class="hidden">
+<div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h3 id="welcomeUser">Your Account</h3><span id="approvalBadge" class="status-pill">Loading account status</span></div><button id="logoutBtn" class="secondary">Logout</button></div>
+<form id="profileForm" class="auth-grid"><div><label>Shop name</label><input id="profileShop" required><label>Contact person</label><input id="profileContact" required></div><div><label>Mobile</label><input id="profilePhone" required><label>Delivery address</label><textarea id="profileAddress" rows="2" required></textarea></div><div><button type="submit">Save Account Details</button></div></form>
+</div>
+<div class="panel" style="margin-top:16px"><h3>My Order History</h3><div id="myOrders" class="muted">Login to view your orders.</div></div>
+<div id="adminArea" class="hidden">
+<div class="head" style="margin-top:38px"><div class="eyebrow">Management</div><h2>Admin Dashboard</h2><p>Manage retailer approvals, orders and product rates.</p></div>
+<div class="auth-grid"><div class="panel"><h3>Retailer Approvals</h3><div id="adminRetailers" class="admin-list muted">Loading...</div></div><div class="panel"><h3>All Orders</h3><div id="adminOrders" class="admin-list muted">Loading...</div></div></div>
+<div class="panel" style="margin-top:16px"><h3>Product Price & Stock Management</h3><div id="adminProducts" class="admin-list muted">Loading...</div></div>
+</div>
+</div>
+<div id="authMessage" class="notice" role="status">Retailers: login or create an account. For assistance call 97098 80185.</div>
+</div></section>
 </main>
 <footer><div class="wrap foot"><span>© <span id="year"></span> SNRB ENTERPRISES. All rights reserved.</span><span>Saharsa, Bihar, India</span></div></footer>
 <div class="float"><a class="wa" href="https://wa.me/919709880185?text=Hello%20SNRB%20ENTERPRISES%2C%20I%20want%20to%20enquire%20about%20dairy%20products." target="_blank" rel="noopener">WhatsApp Us</a><a class="call" href="tel:+919709880185">Call Now</a></div>
 <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
 
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
 <script>
-const catalogue = [
-{id:'milk-cow',name:'Mother Dairy Cow Milk',category:'Milk',packs:['500 g','1 kg'],img:'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=700&q=80',desc:'Cow milk supplied in Saharsa retailer range.'},
-{id:'milk-gold',name:'Mother Dairy Full Cream GOLD',category:'Milk',packs:['500 g','1 kg'],img:'https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=700&q=80',desc:'Full Cream GOLD milk in local retailer pack sizes.'},
-{id:'milk-st',name:'Mother Dairy ST MILK',category:'Milk',packs:['500 g','1 kg'],img:'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=700&q=80',desc:'ST Milk in local retailer pack sizes.'},
-{id:'dahi-classic',name:'Mother Dairy Dahi',category:'Dahi',packs:['200 g','400 g','1 kg','5 kg','15 kg'],img:'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=700&q=80',desc:'Dahi pack sizes supplied to shops in Saharsa.'},
-{id:'dahi-mishti',name:'Mother Dairy Mishti Dahi',category:'Dahi & Desserts',packs:['80 g','400 g'],img:'https://images.unsplash.com/photo-1571212515416-fca8f6b4f6a8?auto=format&fit=crop&w=700&q=80',desc:'Mishti Dahi available in the local retailer range.'},
-{id:'paneer',name:'Mother Dairy Paneer',category:'Paneer',packs:['200 g'],price:84,mrp:95,img:'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=700&q=80',desc:'Fresh paneer. Retailer rate ₹84; MRP ₹95.'},
-{id:'butter',name:'Mother Dairy Butter',category:'Butter',packs:['Ask for available pack size'],img:'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=700&q=80',desc:'Ask SNRB ENTERPRISES for current pack size and rate.'},
-{id:'lassi',name:'Mother Dairy Lassi',category:'Beverages',packs:['Ask for available pack size'],img:'https://images.unsplash.com/photo-1553909489-cd47e0ef937f?auto=format&fit=crop&w=700&q=80',desc:'Ask SNRB ENTERPRISES for current pack size and rate.'},
-{id:'chhach',name:'Mother Dairy Chach',category:'Beverages',packs:['Ask for available pack size'],img:'https://images.unsplash.com/photo-1576186726115-4d51596775d8?auto=format&fit=crop&w=700&q=80',desc:'Ask SNRB ENTERPRISES for current pack size and rate.'}
-];
-let cart = [];
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const SUPABASE_URL='https://sfkmrbokbbtrmndwspnv.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_UYu1hUzIXPIzW1RNd1BzuQ_TzM6kpIx';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let cart=[], products=[], currentUser=null, currentProfile=null, isAdmin=false;
+const imgByCategory={Milk:'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=700&q=80',Dahi:'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=700&q=80',Paneer:'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=700&q=80',Butter:'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=700&q=80',Beverages:'https://images.unsplash.com/photo-1553909489-cd47e0ef937f?auto=format&fit=crop&w=700&q=80','Dahi & Desserts':'https://images.unsplash.com/photo-1571212515416-fca8f6b4f6a8?auto=format&fit=crop&w=700&q=80'};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function msg(s){document.getElementById('authMessage').textContent=s;}
+function money(v){return v==null?'Rate to be confirmed':'₹'+Number(v).toFixed(2);}
+async function loadProducts(){
+ const {data,error}=await db.from('products').select('*').eq('active',true).order('category').order('name');
+ if(error){msg('Product catalogue could not load: '+error.message);return;}
+ products=data||[];renderCatalogue(document.getElementById('productSearch').value||'');
+}
 function renderCatalogue(filter=''){
  const grid=document.getElementById('catalogGrid');
- const items=catalogue.filter(p=>(p.name+' '+p.category+' '+p.desc).toLowerCase().includes(filter.toLowerCase()));
- grid.innerHTML=items.map(p=>'<article class="product"><img loading="lazy" src="'+p.img+'" alt="'+esc(p.name)+'"><div class="pbody"><h3>'+esc(p.name)+'</h3><p>'+esc(p.desc)+'</p><p class="pack-note">Pack / variant</p>'+(p.price ? '<p class="pack-note"><strong>Retailer rate: ₹'+p.price+' | MRP: ₹'+p.mrp+'</strong></p>' : '')+'<select id="pack-'+p.id+'" aria-label="Choose pack for '+esc(p.name)+'">'+p.packs.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select><label class="pack-note">Quantity</label><input id="qty-'+p.id+'" type="number" min="1" max="999" value="1" aria-label="Quantity"><button class="add-cart" type="button" onclick="addToCart(\''+p.id+'\')">Add to Cart</button></div></article>').join('');
- if(!items.length)grid.innerHTML='<p>No matching products. Try another search.</p>';
+ const items=products.filter(p=>(p.name+' '+p.category+' '+p.pack_size).toLowerCase().includes(filter.toLowerCase()));
+ grid.innerHTML=items.map(p=>'<article class="product"><img loading="lazy" src="'+(imgByCategory[p.category]||imgByCategory.Dahi)+'" alt="'+esc(p.name)+'"><div class="pbody"><h3>'+esc(p.name)+'</h3><p>'+esc(p.category)+' · '+esc(p.pack_size)+'</p><p class="pack-note"><strong>Retailer: '+money(p.retailer_price)+' · MRP: '+money(p.mrp)+'</strong></p><label class="pack-note">Quantity</label><input id="qty-'+p.id+'" type="number" min="1" max="999" value="1" aria-label="Quantity"><button class="add-cart" type="button" onclick="addToCart(\''+p.id+'\')">Add to Cart</button></div></article>').join('');
+ if(!items.length)grid.innerHTML='<p>No products found.</p>';
 }
-function addToCart(id){
- const p=catalogue.find(x=>x.id===id), pack=document.getElementById('pack-'+id).value, qty=Math.max(1,Math.min(999,parseInt(document.getElementById('qty-'+id).value,10)||1));
- const found=cart.find(x=>x.id===id&&x.pack===pack);
- if(found)found.qty+=qty;else cart.push({id,name:p.name,pack,qty});
- renderCart();
-}
-function changeQty(i,d){cart[i].qty+=d;if(cart[i].qty<1)cart.splice(i,1);renderCart();}
+function addToCart(id){const p=products.find(x=>x.id===id);if(!p)return;const qty=Math.max(1,Math.min(999,parseInt(document.getElementById('qty-'+id).value,10)||1));const found=cart.find(x=>x.product_id===id);if(found)found.quantity+=qty;else cart.push({product_id:id,name:p.name,pack:p.pack_size,quantity:qty});renderCart();}
+function changeQty(i,d){cart[i].quantity+=d;if(cart[i].quantity<1)cart.splice(i,1);renderCart();}
 function removeItem(i){cart.splice(i,1);renderCart();}
-function renderCart(){
- document.getElementById('cartCount').textContent=cart.reduce((n,x)=>n+x.qty,0);
- const box=document.getElementById('cartItems');
- if(!cart.length){box.className='cart-empty';box.textContent='Your cart is empty. Add products to prepare a retailer order.';return;}
- box.className='';
- box.innerHTML=cart.map((x,i)=>'<div class="cart-row"><div><strong>'+esc(x.name)+'</strong><small>'+esc(x.pack)+'</small></div><div class="cart-actions"><button type="button" onclick="changeQty('+i+',-1)" aria-label="Decrease quantity">−</button> <strong>'+x.qty+'</strong> <button type="button" onclick="changeQty('+i+',1)" aria-label="Increase quantity">+</button></div><button type="button" onclick="removeItem('+i+')">Remove</button></div>').join('');
+function renderCart(){document.getElementById('cartCount').textContent=cart.reduce((n,x)=>n+x.quantity,0);const box=document.getElementById('cartItems');if(!cart.length){box.className='cart-empty';box.textContent='Your cart is empty. Add products to prepare an order.';return;}box.className='';box.innerHTML=cart.map((x,i)=>'<div class="cart-row"><div><strong>'+esc(x.name)+'</strong><small>'+esc(x.pack)+'</small></div><div class="cart-actions"><button type="button" onclick="changeQty('+i+',-1)">−</button> <strong>'+x.quantity+'</strong> <button type="button" onclick="changeQty('+i+',1)">+</button></div><button type="button" onclick="removeItem('+i+')">Remove</button></div>').join('');}
+async function sendRetailerOrder(){
+ if(!currentUser){msg('Please login or create a retailer account before placing an order.');document.getElementById('retailer').scrollIntoView({behavior:'smooth'});return;}
+ if(!currentProfile||currentProfile.approval_status!=='approved'){msg('Your retailer account is pending approval. SNRB ENTERPRISES will approve it before online ordering is enabled.');return;}
+ if(!cart.length){msg('Please add at least one product to your cart.');return;}
+ const {data,error}=await db.rpc('place_retailer_order',{items:cart.map(x=>({product_id:x.product_id,quantity:x.quantity})),order_notes:document.getElementById('orderNotes').value.trim()});
+ if(error){msg('Order could not be saved: '+error.message);return;}
+ cart=[];renderCart();document.getElementById('orderNotes').value='';msg('Order #'+data+' has been saved successfully. You can view it in My Order History.');await loadMyOrders();document.getElementById('retailer').scrollIntoView({behavior:'smooth'});
 }
-function sendRetailerOrder(){
- if(!cart.length){alert('Please add at least one product to your cart.');return;}
- const name=document.getElementById('buyerName').value.trim(), phone=document.getElementById('buyerPhone').value.trim(), address=document.getElementById('buyerAddress').value.trim();
- let msg='Hello SNRB ENTERPRISES, I want to place a retailer order enquiry.\n\n';
- msg+='Name / Shop: '+(name||'Not provided')+'\nMobile: '+(phone||'Not provided')+'\nDelivery area: '+(address||'Not provided')+'\n\nItems:\n';
- cart.forEach((x,i)=>msg+=(i+1)+'. '+x.name+' | '+x.pack+' | Qty: '+x.qty+'\n');
- msg+='\nPlease confirm local availability, final rate and delivery details. This is an order request, not a confirmed order.';
- window.open('https://wa.me/919709880185?text='+encodeURIComponent(msg),'_blank','noopener');
+async function refreshAuth(){
+ const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;
+ document.getElementById('authArea').classList.toggle('hidden',!!currentUser);
+ document.getElementById('userArea').classList.toggle('hidden',!currentUser);
+ if(!currentUser){currentProfile=null;isAdmin=false;document.getElementById('adminArea').classList.add('hidden');return;}
+ isAdmin=currentUser.app_metadata?.role==='admin';
+ const {data:profile,error}=await db.from('retailer_profiles').select('*').eq('user_id',currentUser.id).single();
+ if(error){msg('Could not load retailer profile: '+error.message);return;}
+ currentProfile=profile;
+ document.getElementById('welcomeUser').textContent='Welcome, '+(profile.contact_name||profile.shop_name||currentUser.email);
+ document.getElementById('approvalBadge').textContent='Account: '+profile.approval_status.toUpperCase();
+ document.getElementById('profileShop').value=profile.shop_name||'';
+ document.getElementById('profileContact').value=profile.contact_name||'';
+ document.getElementById('profilePhone').value=profile.phone||'';
+ document.getElementById('profileAddress').value=profile.delivery_address||'';
+ document.getElementById('adminArea').classList.toggle('hidden',!isAdmin);
+ await loadMyOrders();
+ if(isAdmin)await loadAdmin();
 }
+async function loadMyOrders(){
+ const box=document.getElementById('myOrders');if(!currentUser){box.textContent='Login to view your orders.';return;}
+ const {data,error}=await db.from('orders').select('*,order_items(*)').order('created_at',{ascending:false});
+ if(error){box.textContent=error.message;return;}
+ if(!data?.length){box.innerHTML='<p class="muted">No orders yet.</p>';return;}
+ box.innerHTML=data.map(o=>'<div class="order-card"><h4>Order #'+o.order_number+' <span class="status-pill">'+esc(o.status)+'</span></h4><p class="muted">'+new Date(o.created_at).toLocaleString('en-IN')+' · '+(o.subtotal==null?'Total to be confirmed':'Subtotal ₹'+o.subtotal)+'</p><ul>'+o.order_items.map(i=>'<li>'+esc(i.product_name_snapshot)+' · '+esc(i.pack_size_snapshot)+' × '+i.quantity+'</li>').join('')+'</ul></div>').join('');
+}
+async function loadAdmin(){
+ const [pr,or,prod]=await Promise.all([
+ db.from('retailer_profiles').select('*').order('created_at',{ascending:false}),
+ db.from('orders').select('*,order_items(*)').order('created_at',{ascending:false}).limit(100),
+ db.from('products').select('*').order('category').order('name')
+ ]);
+ const rbox=document.getElementById('adminRetailers'), obox=document.getElementById('adminOrders'), pbox=document.getElementById('adminProducts');
+ if(pr.error)rbox.textContent=pr.error.message;else rbox.innerHTML=(pr.data||[]).map(p=>'<div class="admin-row"><strong>'+esc(p.shop_name||'Shop not named')+'</strong><span>'+esc(p.contact_name)+' · '+esc(p.phone)+'</span><small>'+esc(p.delivery_address)+'</small><span class="status-pill">'+p.approval_status+'</span><select id="approval-'+p.user_id+'"><option value="pending">Pending</option><option value="approved">Approved</option><option value="blocked">Blocked</option></select><button onclick="setRetailerStatus(\''+p.user_id+'\')">Save Retailer Status</button></div>').join('')||'No retailers registered yet.';
+ (pr.data||[]).forEach(p=>{const el=document.getElementById('approval-'+p.user_id);if(el)el.value=p.approval_status;});
+ if(or.error)obox.textContent=or.error.message;else obox.innerHTML=(or.data||[]).map(o=>'<div class="admin-row"><strong>Order #'+o.order_number+' · '+esc(o.shop_name_snapshot)+'</strong><small>'+esc(o.contact_phone_snapshot)+' · '+new Date(o.created_at).toLocaleString('en-IN')+'</small><ul>'+o.order_items.map(i=>'<li>'+esc(i.product_name_snapshot)+' '+esc(i.pack_size_snapshot)+' × '+i.quantity+'</li>').join('')+'</ul><select id="status-'+o.id+'"><option>pending</option><option>accepted</option><option>processing</option><option>delivered</option><option>cancelled</option></select><button onclick="setOrderStatus(\''+o.id+'\')">Update Order</button></div>').join('')||'No orders yet.';
+ (or.data||[]).forEach(o=>{const el=document.getElementById('status-'+o.id);if(el)el.value=o.status;});
+ if(prod.error)pbox.textContent=prod.error.message;else pbox.innerHTML=(prod.data||[]).map(p=>'<div class="admin-row"><strong>'+esc(p.name)+' · '+esc(p.pack_size)+'</strong><div class="auth-grid"><input id="price-'+p.id+'" type="number" min="0" step="0.01" placeholder="Retailer price" value="'+(p.retailer_price??'')+'"><input id="mrp-'+p.id+'" type="number" min="0" step="0.01" placeholder="MRP" value="'+(p.mrp??'')+'"></div><input id="stock-'+p.id+'" type="number" min="0" step="1" placeholder="Stock (optional)" value="'+(p.stock_qty??'')+'"><button onclick="saveProduct(\''+p.id+'\')">Save Price / Stock</button></div>').join('');
+}
+async function setRetailerStatus(id){const value=document.getElementById('approval-'+id).value;const {error}=await db.from('retailer_profiles').update({approval_status:value}).eq('user_id',id);msg(error?'Update failed: '+error.message:'Retailer status updated.');if(!error)await loadAdmin();}
+async function setOrderStatus(id){const value=document.getElementById('status-'+id).value;const {error}=await db.from('orders').update({status:value}).eq('id',id);msg(error?'Order update failed: '+error.message:'Order status updated.');if(!error)await loadAdmin();}
+async function saveProduct(id){const price=document.getElementById('price-'+id).value,mrp=document.getElementById('mrp-'+id).value,stock=document.getElementById('stock-'+id).value;const {error}=await db.from('products').update({retailer_price:price===''?null:Number(price),mrp:mrp===''?null:Number(mrp),stock_qty:stock===''?null:Number(stock)}).eq('id',id);msg(error?'Product update failed: '+error.message:'Product price / stock saved.');if(!error)await loadProducts();}
+document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:document.getElementById('loginEmail').value.trim(),password:document.getElementById('loginPassword').value});msg(error?'Login failed: '+error.message:'Login successful.');if(!error)await refreshAuth();});
+document.getElementById('signupForm').addEventListener('submit',async e=>{e.preventDefault();const email=document.getElementById('signupEmail').value.trim(),password=document.getElementById('signupPassword').value;const meta={shop_name:document.getElementById('signupShop').value.trim(),contact_name:document.getElementById('signupContact').value.trim(),phone:document.getElementById('signupPhone').value.trim(),delivery_address:document.getElementById('signupAddress').value.trim()};const {data,error}=await db.auth.signUp({email,password,options:{data:meta}});msg(error?'Registration failed: '+error.message:(data.session?'Account created. Await SNRB approval.':'Registration submitted. Please verify your email, then login.'));if(data.session)await refreshAuth();});
+document.getElementById('profileForm').addEventListener('submit',async e=>{e.preventDefault();const updates={shop_name:document.getElementById('profileShop').value.trim(),contact_name:document.getElementById('profileContact').value.trim(),phone:document.getElementById('profilePhone').value.trim(),delivery_address:document.getElementById('profileAddress').value.trim()};const {error}=await db.from('retailer_profiles').update(updates).eq('user_id',currentUser.id);msg(error?'Profile update failed: '+error.message:'Account details saved.');if(!error)await refreshAuth();});
+document.getElementById('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();await refreshAuth();msg('You are logged out.');});
 document.getElementById('productSearch').addEventListener('input',e=>renderCatalogue(e.target.value));
-renderCatalogue();renderCart();
+document.getElementById('year').textContent=new Date().getFullYear();
+db.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0);});
+loadProducts();renderCart();refreshAuth();
 </script>
 </body></html>
