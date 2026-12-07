@@ -1,55 +1,54 @@
 <!doctype html>
-<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Select Mother Dairy milk, dahi and paneer pack sizes and prepare a retailer order enquiry for SNRB ENTERPRISES, Saharsa, through WhatsApp."><meta name="robots" content="index,follow"><link rel="canonical" href="https://snrbenterprises.github.io/retailer.html"><title>Retailer WhatsApp Order | SNRB ENTERPRISES, Saharsa</title>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Select Order Mother Dairy products online from SNRB ENTERPRISES, Saharsa. Retailer login required; orders are saved to the retailer system."><meta name="robots" content="index,follow"><link rel="canonical" href="https://snrbenterprises.github.io/retailer.html"><title>Retailer Online Order | SNRB ENTERPRISES, Saharsa</title>
 <style>
 :root{--g:#087b50;--gd:#064b36;--bg:#f3faf6;--line:#dce9e1;--muted:#64746b}*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,Arial,sans-serif;color:#20342a;background:var(--bg)}header{background:#fff;border-bottom:1px solid var(--line);padding:15px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header a{color:var(--gd);font-weight:700;text-decoration:none}.brand{font-size:20px;font-weight:800}nav{display:flex;gap:16px;flex-wrap:wrap}main{max-width:1050px;margin:25px auto;padding:0 15px}.intro{text-align:center;margin:25px auto}.intro h1{font-size:clamp(28px,5vw,42px);color:var(--gd);margin:0 0 8px}.muted{color:var(--muted)}.notice{background:#fff4d6;color:#704b00;padding:12px 15px;border-radius:12px;margin:15px 0}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 4px 18px #0b56350a}.panel h2{color:var(--gd);margin-top:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}.product{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}.product h3{margin:0;color:var(--gd);font-size:17px}.product p{margin:5px 0;color:var(--muted)}label{display:block;font-weight:650;margin:12px 0 5px}input,textarea{width:100%;padding:12px;border:1px solid #d5e1da;border-radius:10px;font:inherit;background:white;color:#20342a}input[type=number]{max-width:100px}button{border:0;background:var(--g);color:#fff;border-radius:10px;padding:12px 17px;font:700 15px system-ui;cursor:pointer}.add{margin-top:8px}.remove{background:#e9f5ee;color:var(--gd);padding:7px 11px}.cartrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.wa{width:100%;background:#168b4b;font-size:17px;padding:15px}.foot{text-align:center;color:var(--muted);padding:25px}.empty{color:var(--muted)}@media(max-width:560px){.panel{padding:16px}header{align-items:flex-start}}
 </style></head><body>
 <header><a class="brand" href="index.html">SNRB ENTERPRISES</a><nav><a href="index.html">Website Home</a><a href="retailer.html">Order Now</a></nav></header>
-<main><div class="intro"><h1>Retailer Order Online</h1><p class="muted">Mother Dairy products order karein — order seedha WhatsApp par bhejein.</p></div>
-<div class="notice"><strong>Easy Ordering:</strong> Account ya password ki zaroorat nahi. Products chunein, apni shop details bharein aur WhatsApp par order bhejein. Final rate aur availability WhatsApp par confirm hogi.</div>
+<main><div class="intro"><h1>Retailer Order Online</h1><p class="muted">Mother Dairy products ka order ab retailer account se seedha system mein save hoga.</p></div>
+<div class="notice"><strong>Retailer Login:</strong> Approved retailer account se login karein. Naya retailer account SNRB admin se approve karwana hoga. Rates aur stock abhi demo/reference values hain; final amount confirm kiya jayega.</div>\n<section class="panel" id="loginPanel"><h2>Retailer Login</h2><form id="loginForm"><label>Email address *</label><input id="email" type="email" required autocomplete="username" placeholder="Registered email"><label>Password *</label><input id="password" type="password" required autocomplete="current-password" placeholder="Password"><button type="submit" id="loginBtn">Login</button></form><p id="authStatus" class="muted" role="status">Login ke baad aapka approved shop profile load hoga.</p><button id="logoutBtn" type="button" style="display:none;background:#64746b">Logout</button></section>\n<div id="orderArea" style="display:none">
 <section class="panel"><h2>1. Product Catalogue</h2><input id="search" placeholder="Product search karein..." aria-label="Search products"><div id="catalog" class="grid" style="margin-top:14px"></div></section>
 <section class="panel"><h2>2. Your Order</h2><div id="cart"><p class="empty">Abhi cart khaali hai. Catalogue se products add karein.</p></div><label>Order note (optional)</label><textarea id="notes" rows="2" placeholder="Jaise: subah delivery chahiye"></textarea></section>
-<section class="panel"><h2>3. Shop Details</h2><form id="orderForm"><label>Shop name *</label><input id="shop" required placeholder="Aapki dukaan ka naam"><label>Contact person *</label><input id="contact" required placeholder="Aapka naam"><label>Mobile number *</label><input id="phone" required inputmode="tel" placeholder="10 digit mobile number" pattern="[0-9+ -]{10,15}"><label>Delivery address / area *</label><textarea id="address" rows="3" required placeholder="Dukaan ka poora address, Saharsa"></textarea><button class="wa" type="submit">Send Order on WhatsApp</button></form><p class="muted">Button dabane par WhatsApp khulega. Wahan message check karke Send dabayein.</p></section>
+<section class="panel"><h2>3. Shop Details</h2><p id="shopDetails" class="muted"></p><form id="orderForm"><label>Order note (optional)</label><textarea id="notes" rows="2" placeholder="Jaise: subah delivery chahiye"></textarea><button class="wa" type="submit">Place Order</button></form><p class="muted">Order submit hote hi order number screen par milega. Team rate, stock aur delivery confirm karegi.</p><p id="orderStatus" role="status"></p></section></div>
 </main><footer class="foot">© 2026 SNRB ENTERPRISES · Saharsa, Bihar</footer>
 <script>
-const WHATSAPP_NUMBER="919709880185";
-const products=[
-{name:"Cow Milk",pack:"500 gm",category:"Milk",cratePieces:28},
-{name:"Cow Milk",pack:"1 Kg",category:"Milk",cratePieces:14},
-{name:"ST Milk",pack:"500 gm",category:"Milk",cratePieces:28},
-{name:"ST Milk",pack:"1 Kg",category:"Milk",cratePieces:14},
-{name:"Full Creams GOLD",pack:"500 gm",category:"Milk",cratePieces:28},
-{name:"Full Creams GOLD",pack:"1 Kg",category:"Milk",cratePieces:14},
-{name:"Dahi",pack:"200 gm",category:"Dahi"},
-{name:"Dahi",pack:"400 gm",category:"Dahi"},
-{name:"Dahi",pack:"1 Kg",category:"Dahi"},
-{name:"Dahi",pack:"5 Kg",category:"Dahi"},
-{name:"Dahi",pack:"15 Kg",category:"Dahi"},
-{name:"Paneer",pack:"200 gm",category:"Paneer"}
-];
-let cart=[];
+const db=window.supabase.createClient("https://sfkmrbokbbtrmndwspnv.supabase.co","sb_publishable_UYu1hUzIXPIzW1RNd1BzuQ_TzM6kpIx");
+let products=[],cart=[],profile=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function say(id,msg){document.getElementById(id).textContent=msg;}
 function renderProducts(){
  const term=document.getElementById("search").value.trim().toLowerCase();
- const list=products.map((p,i)=>({...p,id:i})).filter(p=>(p.name+" "+p.pack+" "+p.category).toLowerCase().includes(term));
- document.getElementById("catalog").innerHTML=list.map(p=>'<article class="product"><h3>'+esc(p.name)+'</h3><p>'+esc(p.category)+' · '+esc(p.pack)+'</p>'+(p.category==="Milk"?'<p><strong>1 Crate = '+p.cratePieces+' pieces</strong></p><label>Number of Crates</label>':'<label>Number of Pieces</label>')+'<input id="qty'+p.id+'" type="number" min="1" max="999" value="1"><br><button class="add" type="button" onclick="add('+p.id+')">Add to Order</button></article>').join("")||'<p class="empty">Product nahi mila.</p>';
+ const list=products.filter(p=>(p.name+" "+p.pack_size+" "+p.category).toLowerCase().includes(term));
+ document.getElementById("catalog").innerHTML=list.map(p=>'<article class="product"><h3>'+esc(p.name)+'</h3><p>'+esc(p.category)+' · '+esc(p.pack_size)+'</p>'+(p.category==="Milk"?'<p><strong>Crate-wise order</strong></p><label>Number of Crates</label>':'<label>Number of Pieces</label>')+'<input id="qty'+p.id+'" type="number" min="1" max="999" value="1"><br><button class="add" type="button" onclick="add(\''+p.id+'\')">Add to Order</button></article>').join("")||'<p class="empty">Product nahi mila.</p>';
 }
-function add(id){
- const p=products[id],qty=Math.max(1,Math.min(999,Number(document.getElementById("qty"+id).value)||1)),old=cart.find(x=>x.id===id);
- if(old)old.qty+=qty;else cart.push({...p,id,qty});
- renderCart();
-}
+function add(id){const p=products.find(x=>x.id===id);const qty=Math.max(1,Math.min(999,Number(document.getElementById("qty"+id).value)||1));const old=cart.find(x=>x.id===id);if(old)old.qty+=qty;else cart.push({...p,qty});renderCart();}
 function removeItem(id){cart=cart.filter(x=>x.id!==id);renderCart();}
-function renderCart(){
- document.getElementById("cart").innerHTML=cart.length?cart.map(p=>'<div class="cartrow"><span><strong>'+esc(p.name)+'</strong><br><small>'+esc(p.pack)+(p.category==="Milk"?' · '+p.qty+' crate = '+(p.qty*p.cratePieces)+' pieces':' × '+p.qty)+'</small></span><button class="remove" type="button" onclick="removeItem('+p.id+')">Remove</button></div>').join(""):'<p class="empty">Abhi cart khaali hai. Catalogue se products add karein.</p>';
+function renderCart(){document.getElementById("cart").innerHTML=cart.length?cart.map(p=>'<div class="cartrow"><span><strong>'+esc(p.name)+'</strong><br><small>'+esc(p.pack_size)+' · '+p.qty+(p.category==="Milk"?" crate(s)":" piece(s)")+'</small></span><button class="remove" type="button" onclick="removeItem(\''+p.id+'\')">Remove</button></div>').join(""):'<p class="empty">Abhi cart khaali hai. Catalogue se products add karein.</p>';}
+async function loadAccount(){
+ const {data:{user},error}=await db.auth.getUser();
+ if(error||!user){document.getElementById("orderArea").style.display="none";document.getElementById("loginPanel").style.display="block";return;}
+ const {data:pr,error:pe}=await db.from("retailer_profiles").select("*").eq("user_id",user.id).maybeSingle();
+ if(pe||!pr){say("authStatus","Retailer profile nahi mila. SNRB admin se account registration/approval karwayein.");return;}
+ profile=pr;
+ if(pr.approval_status!=="approved"){say("authStatus","Aapka account "+pr.approval_status+" hai. Approval ke baad order kar sakenge.");return;}
+ const {data:ps,error:proderr}=await db.from("products").select("id,name,category,pack_size,active").eq("active",true).order("category").order("name");
+ if(proderr){say("authStatus","Products load nahi hue: "+proderr.message);return;}
+ products=ps||[];cart=[];renderProducts();renderCart();
+ document.getElementById("loginPanel").style.display="none";document.getElementById("orderArea").style.display="block";
+ document.getElementById("shopDetails").textContent=pr.shop_name+" · "+pr.contact_name+" · "+pr.phone+" · "+pr.delivery_address;
+ document.getElementById("logoutBtn").style.display="inline-block";
 }
+document.getElementById("loginForm").addEventListener("submit",async e=>{e.preventDefault();const b=document.getElementById("loginBtn");b.disabled=true;b.textContent="Logging in...";say("authStatus","Account check ho raha hai...");const {error}=await db.auth.signInWithPassword({email:document.getElementById("email").value.trim(),password:document.getElementById("password").value});b.disabled=false;b.textContent="Login";if(error){say("authStatus","Login nahi hua: "+error.message);return;}await loadAccount();});
+document.getElementById("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();profile=null;cart=[];document.getElementById("orderArea").style.display="none";document.getElementById("loginPanel").style.display="block";document.getElementById("logoutBtn").style.display="none";say("authStatus","Logout ho gaya.");});
 document.getElementById("search").addEventListener("input",renderProducts);
-document.getElementById("orderForm").addEventListener("submit",e=>{
- e.preventDefault();
- if(!cart.length){alert("Pehle catalogue se kam se kam ek product add karein.");return;}
- const shop=document.getElementById("shop").value.trim(),contact=document.getElementById("contact").value.trim(),phone=document.getElementById("phone").value.trim(),address=document.getElementById("address").value.trim(),notes=document.getElementById("notes").value.trim();
- const items=cart.map((p,i)=>(i+1)+". "+p.name+" ("+p.pack+")"+(p.category==="Milk"?" — "+p.qty+" crate × "+p.cratePieces+" pieces = "+(p.qty*p.cratePieces)+" pieces":" × "+p.qty)).join("\n");
- const msg="*NEW RETAILER ORDER - SNRB ENTERPRISES*\n\n*Shop:* "+shop+"\n*Contact:* "+contact+"\n*Mobile:* "+phone+"\n*Delivery Address:* "+address+"\n\n*ORDER ITEMS*\n"+items+"\n\n*Note:* "+(notes||"None")+"\n\nPlease confirm rate, availability and delivery.";
- window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank");
+document.getElementById("orderForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!profile||!cart.length){say("orderStatus","Pehle login karke products add karein.");return;}
+ const b=e.submitter;b.disabled=true;b.textContent="Submitting...";
+ const items=cart.map(p=>({product_id:p.id,qty:p.qty}));
+ const {data,error}=await db.rpc("place_retailer_order",{p_notes:document.getElementById("notes").value.trim(),p_items:items});
+ b.disabled=false;b.textContent="Place Order";
+ if(error){say("orderStatus","Order submit nahi hua: "+error.message);return;}
+ say("orderStatus","Order successfully save ho gaya! Order Number: #"+data+". SNRB team rate, stock aur delivery confirm karegi.");
+ cart=[];renderCart();document.getElementById("notes").value="";
 });
-renderProducts();renderCart();
+db.auth.getSession().then(({data})=>{if(data.session)loadAccount();});
 </script></body></html>
