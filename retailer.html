@@ -30,7 +30,8 @@
 const db=window.supabase.createClient("https://sfkmrbokbbtrmndwspnv.supabase.co","sb_publishable_UYu1hUzIXPIzW1RNd1BzuQ_TzM6kpIx");
 let products=[],cart=[];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function say(t){document.getElementById("orderStatus").textContent=t;}\nfunction crateInfo(p){if(p.category!=="Milk")return "पीस के हिसाब से";return /500/i.test(p.pack_size)?"1 क्रेट = 28 पीस · क्रेट के हिसाब से":"1 क्रेट = 14 पीस · क्रेट के हिसाब से";}
+function say(t){document.getElementById("orderStatus").textContent=t;}
+function crateInfo(p){if(p.category!=="Milk")return "पीस के हिसाब से";return /500/i.test(p.pack_size)?"1 क्रेट = 28 पीस · क्रेट के हिसाब से":"1 क्रेट = 14 पीस · क्रेट के हिसाब से";}
 function renderProducts(){const term=document.getElementById("search").value.trim().toLowerCase();const order=["COW-MILK-500G","COW-MILK-1KG","ST-MILK-500G","ST-MILK-1KG","GOLD-500G","GOLD-1KG","DAHI-200G","DAHI-400G","DAHI-1KG","DAHI-5KG","DAHI-15KG","PANEER-200G"];const list=products.filter(p=>(p.name+" "+p.pack_size+" "+p.category).toLowerCase().includes(term)).sort((a,b)=>order.indexOf(a.sku)-order.indexOf(b.sku));document.getElementById("catalog").innerHTML=list.map(p=>'<article class="product"><h3>'+esc(p.name)+'</h3><p>'+esc(p.pack_size)+'</p><p><strong>'+crateInfo(p)+'</strong></p><label for="qty'+p.id+'">मात्रा</label><input id="qty'+p.id+'" type="number" min="1" max="999" value="1"><button type="button" onclick="addProduct(\''+p.id+'\')">+ जोड़ें</button></article>').join("")||'<p class="empty">यह सामान नहीं मिला।</p>';}
 function addProduct(id){const p=products.find(x=>x.id===id);const q=Math.max(1,Math.min(999,Number(document.getElementById("qty"+id).value)||1));const old=cart.find(x=>x.id===id);if(old)old.qty=Math.min(999,old.qty+q);else cart.push({...p,qty:q});renderCart();say("");}
 function removeProduct(id){cart=cart.filter(x=>x.id!==id);renderCart();}
