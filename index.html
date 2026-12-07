@@ -19,6 +19,26 @@ section{padding:68px 0}.head{text-align:center;max-width:700px;margin:0 auto 34p
 footer{background:#033522;color:#d9e9df;padding:20px 0;font-size:.86rem}.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.float{position:fixed;right:14px;bottom:15px;z-index:10;display:flex;flex-direction:column;gap:8px}.float a{padding:11px 15px;border-radius:30px;color:white;font-weight:800;box-shadow:0 4px 14px #0003}.wa{background:#20bd5a}.call{background:var(--green)}
 @media(max-width:820px){.hero-grid,.about,.contact-grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.service-grid{grid-template-columns:1fr}.hero-photo{height:280px}}
 @media(max-width:560px){.nav{padding:12px 0;align-items:flex-start;flex-direction:column;gap:8px}nav{gap:13px;flex-wrap:wrap;font-size:.82rem}.hero{padding:48px 0}.hero-photo{height:225px}section{padding:50px 0}.cards{gap:10px}.product img{height:130px}.pbody{padding:11px}.pbody p{font-size:.82rem;min-height:58px}.ticks{gap:7px}.ticks span{font-size:.8rem;padding:9px}}
+
+.catalog-tools{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:0 0 18px}
+.catalog-tools input{flex:1;min-width:190px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit}
+.cart-count{border:0;border-radius:25px;background:var(--dark);color:#fff;padding:12px 18px;font-weight:800;cursor:pointer}
+.product select,.product input{width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;margin:5px 0}
+.product .add-cart{width:100%;border:0;border-radius:10px;background:var(--green);color:#fff;padding:10px;font-weight:800;cursor:pointer;margin-top:7px}
+.product .add-cart:active,.cart-count:active{transform:scale(.98)}
+.product .pack-note{font-size:.78rem;min-height:0;margin:3px 0 7px;color:#637268}
+#cartPanel{margin:28px 0 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;scroll-margin-top:90px}
+#cartPanel h3{margin:0 0 10px;color:var(--dark)}
+.cart-empty{color:var(--muted);padding:12px 0}
+.cart-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.cart-row small{display:block;color:var(--muted)}
+.cart-row button{border:1px solid var(--line);background:#f7faf8;border-radius:8px;padding:5px 9px;cursor:pointer}
+.cart-fields{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.cart-fields input{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit}
+.cart-send{border:0;border-radius:25px;background:#20bd5a;color:white;padding:13px 20px;font-weight:900;cursor:pointer;margin-top:14px}
+.catalog-disclaimer{font-size:.8rem;color:var(--muted);margin:14px 0 0}
+@media(max-width:560px){.cart-fields{grid-template-columns:1fr}.cart-row{grid-template-columns:1fr auto}.cart-row .cart-actions{grid-column:2}}
+
 </style>
 </head>
 <body>
@@ -26,15 +46,21 @@ footer{background:#033522;color:#d9e9df;padding:20px 0;font-size:.86rem}.foot{di
 <main>
 <section class="hero" id="home"><div class="wrap hero-grid"><div><div class="eyebrow">Your local dairy distribution partner</div><h1>Freshness for every home and shop.</h1><p class="lead">Welcome to SNRB ENTERPRISES, your Mother Dairy distribution partner in Saharsa, Bihar. Explore our dairy product categories and contact us for retailer supply and availability.</p><div class="actions"><a class="btn" href="#products">Explore Products</a><a class="btn alt" href="https://wa.me/919709880185?text=Hello%20SNRB%20ENTERPRISES%2C%20I%20want%20to%20enquire%20about%20dairy%20products." target="_blank" rel="noopener">WhatsApp Enquiry</a></div></div><div class="hero-photo" role="img" aria-label="Fresh milk"><div class="hero-label">Everyday Dairy Essentials<small>Quality · Trust · Service</small></div></div></div></section>
 <div class="strip"><div class="wrap"><span>Saharsa, Bihar</span><span>Retailer Enquiries Welcome</span><span>Direct WhatsApp Contact</span></div></div>
-<section class="products" id="products"><div class="wrap"><div class="head"><div class="eyebrow">Explore our range</div><h2>Our Dairy Products</h2><p>Browse product categories and message us to confirm current stock, pack sizes and retailer rates.</p></div><div class="cards">
-<article class="product"><img loading="lazy" src="https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=700&q=80" alt="Milk"><div class="pbody"><h3>Milk</h3><p>Everyday milk options for homes and retailers.</p><a class="order" href="https://wa.me/919709880185?text=Please%20share%20Milk%20availability%20and%20rates." target="_blank">Enquire / Order →</a></div></article>
-<article class="product"><img loading="lazy" src="https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=700&q=80" alt="Curd"><div class="pbody"><h3>Curd (Dahi)</h3><p>A refreshing dairy essential for every day.</p><a class="order" href="https://wa.me/919709880185?text=Please%20share%20Curd%20availability%20and%20rates." target="_blank">Enquire / Order →</a></div></article>
-<article class="product"><img loading="lazy" src="https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=700&q=80" alt="Paneer"><div class="pbody"><h3>Paneer</h3><p>For delicious meals, snacks and recipes.</p><a class="order" href="https://wa.me/919709880185?text=Please%20share%20Paneer%20availability%20and%20rates." target="_blank">Enquire / Order →</a></div></article>
-<article class="product"><img loading="lazy" src="https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=700&q=80" alt="Butter"><div class="pbody"><h3>Butter</h3><p>A versatile favourite for breakfast and cooking.</p><a class="order" href="https://wa.me/919709880185?text=Please%20share%20Butter%20availability%20and%20rates." target="_blank">Enquire / Order →</a></div></article>
-<article class="product"><img loading="lazy" src="https://images.unsplash.com/photo-1471943311424-646960669fbc?auto=format&fit=crop&w=700&q=80" alt="Ghee"><div class="pbody"><h3>Ghee</h3><p>A kitchen staple for traditional cooking.</p><a class="order" href="https://wa.me/919709880185?text=Please%20share%20Ghee%20availability%20and%20rates." target="_blank">Enquire / Order →</a></div></article>
-<article class="product"><img loading="lazy" src="https://images.unsplash.com/photo-1501446529957-6226bd447c46?auto=format&fit=crop&w=700&q=80" alt="Ice cream"><div class="pbody"><h3>Ice Cream</h3><p>Cool treats for every occasion.</p><a class="order" href="https://wa.me/919709880185?text=Please%20share%20Ice%20Cream%20availability%20and%20rates." target="_blank">Enquire / Order →</a></div></article>
-<article class="product"><img loading="lazy" src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=700&q=80" alt="Sweets"><div class="pbody"><h3>Rasgulla & Sweets</h3><p>Ask us about available dairy sweets.</p><a class="order" href="https://wa.me/919709880185?text=Please%20share%20Rasgulla%20and%20sweets%20availability." target="_blank">Enquire / Order →</a></div></article>
-<article class="product"><img loading="lazy" src="https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=700&q=80" alt="Dairy products"><div class="pbody"><h3>Other Dairy Products</h3><p>Contact us for the wider available range.</p><a class="order" href="https://wa.me/919709880185?text=Please%20share%20your%20other%20dairy%20products%20catalogue." target="_blank">Enquire / Order →</a></div></article>
+<section class="products" id="products"><div class="wrap"><div class="head"><div class="eyebrow">Explore our range</div><h2>Our Dairy Products</h2><p>Browse product categories and message us to confirm current stock, pack sizes and retailer rates.</p></div><div class="catalog-tools">
+<input id="productSearch" type="search" placeholder="Search products: milk, dahi, paneer..." aria-label="Search products">
+<button class="cart-count" type="button" onclick="document.getElementById('cartPanel').scrollIntoView({behavior:'smooth'})">🛒 Cart (<span id="cartCount">0</span>)</button>
+</div>
+<div id="catalogGrid" class="cards" aria-live="polite"></div>
+<div id="cartPanel">
+<h3>🛒 Your Order Cart</h3>
+<div id="cartItems" class="cart-empty">Your cart is empty. Add products to prepare a retailer order.</div>
+<div class="cart-fields">
+<input id="buyerName" placeholder="Shop / Customer name" aria-label="Shop or customer name">
+<input id="buyerPhone" inputmode="tel" placeholder="Your mobile number" aria-label="Your mobile number">
+<input id="buyerAddress" placeholder="Delivery area / address" aria-label="Delivery area or address">
+</div>
+<button class="cart-send" type="button" onclick="sendRetailerOrder()">Send Order Request on WhatsApp</button>
+<p class="catalog-disclaimer">This cart prepares a WhatsApp order request only. SNRB ENTERPRISES will confirm local stock, final pack options, rates, delivery and order acceptance directly. No online payment is collected on this website.</p>
 </div><p class="note">Photos are illustrative category images, not verified Mother Dairy pack shots. Product brand, pack size, price and availability must be confirmed with SNRB ENTERPRISES before ordering.</p></div></section>
 <section id="about"><div class="wrap about"><div class="about-img" role="img" aria-label="Dairy farm"></div><div><div class="eyebrow">About our business</div><h2>Serving Saharsa with care</h2><p>SNRB ENTERPRISES is a Mother Dairy distribution business based in Saharsa, Bihar. We aim to connect local retailers and customers with everyday dairy products through dependable service and clear communication.</p><div class="ticks"><span>✓ Local Saharsa presence</span><span>✓ Retailer enquiries</span><span>✓ Product range updates</span><span>✓ Direct WhatsApp contact</span></div></div></div></section>
 <section class="services" id="services"><div class="wrap"><div class="head"><div class="eyebrow">How we help</div><h2>Distribution & Retailer Support</h2><p>Contact us for product and supply enquiries.</p></div><div class="service-grid"><div class="service"><div class="ico">🥛</div><h3>Dairy Product Distribution</h3><p>Enquire about Mother Dairy product categories and current availability.</p></div><div class="service"><div class="ico">🏪</div><h3>Retailer Supply Enquiries</h3><p>Local shopkeepers can contact us for supply details and ordering information.</p></div><div class="service"><div class="ico">💬</div><h3>Direct Assistance</h3><p>Call or WhatsApp us for product details, stock and business enquiries.</p></div></div></div></section>
@@ -43,4 +69,58 @@ footer{background:#033522;color:#d9e9df;padding:20px 0;font-size:.86rem}.foot{di
 <footer><div class="wrap foot"><span>© <span id="year"></span> SNRB ENTERPRISES. All rights reserved.</span><span>Saharsa, Bihar, India</span></div></footer>
 <div class="float"><a class="wa" href="https://wa.me/919709880185?text=Hello%20SNRB%20ENTERPRISES%2C%20I%20want%20to%20enquire%20about%20dairy%20products." target="_blank" rel="noopener">WhatsApp Us</a><a class="call" href="tel:+919709880185">Call Now</a></div>
 <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+
+<script>
+const catalogue = [
+{id:'milk-full',name:'Mother Dairy Full Cream Milk',category:'Milk',packs:['200 ml','500 ml','1 L'],img:'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=700&q=80',desc:'Full cream milk. Pack options listed on the manufacturer catalogue.'},
+{id:'milk-toned',name:'Mother Dairy Toned Milk',category:'Milk',packs:['500 ml','1 L'],img:'https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=700&q=80',desc:'Toned milk. Local market availability needs confirmation.'},
+{id:'dahi-classic',name:'Mother Dairy Classic Dahi',category:'Dahi',packs:['Cup 80 g','Cup 200 g','Cup 400 g','Pouch 200 g','Pouch 400 g','Pouch 1 kg'],img:'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=700&q=80',desc:'Classic set curd in cup and pouch options.'},
+{id:'dahi-mishti',name:'Mother Dairy Mishti Doi',category:'Dahi & Desserts',packs:['80 g','400 g'],img:'https://images.unsplash.com/photo-1571212515416-fca8f6b4f6a8?auto=format&fit=crop&w=700&q=80',desc:'Sweetened Bengali-style curd dessert.'},
+{id:'paneer',name:'Mother Dairy Paneer',category:'Paneer',packs:['200 g'],img:'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=700&q=80',desc:'Fresh paneer. Manufacturer-listed pack size.'},
+{id:'butter',name:'Mother Dairy Butter',category:'Butter & Cheese',packs:['100 g','500 g'],img:'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=700&q=80',desc:'Salted table butter.'},
+{id:'ghee',name:'Mother Dairy Ghee',category:'Ghee',packs:['Jar 200 ml','Jar 500 ml','Jar 1 L','Pouch 500 ml','Pouch 1 L','Tin 1 L','Tin 15 kg'],img:'https://images.unsplash.com/photo-1471943311424-646960669fbc?auto=format&fit=crop&w=700&q=80',desc:'Cow Ghee / Khaanti Ghee / Ghee; pack type and variant depend on market.'},
+{id:'lassi',name:'Mother Dairy Lassi',category:'Beverages',packs:['Bottle 180 ml','Pouch 180 ml','Pouch 300 ml','Tetra Pak 200 ml'],img:'https://images.unsplash.com/photo-1553909489-cd47e0ef937f?auto=format&fit=crop&w=700&q=80',desc:'Sweet, Mango, Strawberry and Rabri variants (market dependent).'},
+{id:'chhach',name:'Mother Dairy Chach / Tadka Chach',category:'Beverages',packs:['Chach pouch 300 ml','Chach pouch 450 ml','Tadka Chach bottle 180 ml','Tadka Chach pouch 250 ml','Tadka Chach pouch 650 ml','Tetra Pak 200 ml'],img:'https://images.unsplash.com/photo-1576186726115-4d51596775d8?auto=format&fit=crop&w=700&q=80',desc:'Refreshing buttermilk options.'},
+{id:'cheese',name:'Mother Dairy Cheese',category:'Butter & Cheese',packs:['Cheese slices 200 g','Cheese cubes 180 g','Cheese spread 200 g','Cheese block 200 g'],img:'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=700&q=80',desc:'Cheese slices, cubes, spread and block variants.'},
+{id:'rasgulla',name:'Mother Dairy Rasgulla',category:'Sweets',packs:['1 kg'],img:'https://images.unsplash.com/photo-1666190092159-1f3f3c8b3f6b?auto=format&fit=crop&w=700&q=80',desc:'Manufacturer-listed 1 kg pack; local availability to be confirmed.'},
+{id:'gulabjamun',name:'Mother Dairy Gulab Jamun',category:'Sweets',packs:['1 kg'],img:'https://images.unsplash.com/photo-1666190092159-1f3f3c8b3f6b?auto=format&fit=crop&w=700&q=80',desc:'Manufacturer-listed 1 kg pack; local availability to be confirmed.'},
+{id:'milkshake',name:'Mother Dairy Milkshake',category:'Beverages',packs:['180 ml Tetra Pak'],img:'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=700&q=80',desc:'Chocolate, Mango and Strawberry flavours.'},
+{id:'cream',name:'Mother Dairy UHT Cream',category:'Dairy Essentials',packs:['200 ml','1 L'],img:'https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=700&q=80',desc:'UHT cream for cooking and desserts.'},
+{id:'icecream',name:'Mother Dairy Ice Cream',category:'Ice Cream',packs:['100 ml cup','125 ml cup','650 ml tub','700 ml tub','750 ml tub','1 L tub','1.25 L tub','1.5 L tub','Other / confirm'],img:'https://images.unsplash.com/photo-1501446529957-6226bd447c46?auto=format&fit=crop&w=700&q=80',desc:'Flavours and pack sizes vary by range and region. Confirm current Saharsa list.'}
+];
+let cart = [];
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderCatalogue(filter=''){
+ const grid=document.getElementById('catalogGrid');
+ const items=catalogue.filter(p=>(p.name+' '+p.category+' '+p.desc).toLowerCase().includes(filter.toLowerCase()));
+ grid.innerHTML=items.map(p=>'<article class="product"><img loading="lazy" src="'+p.img+'" alt="'+esc(p.name)+'"><div class="pbody"><h3>'+esc(p.name)+'</h3><p>'+esc(p.desc)+'</p><p class="pack-note">Pack / variant</p><select id="pack-'+p.id+'" aria-label="Choose pack for '+esc(p.name)+'">'+p.packs.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select><label class="pack-note">Quantity</label><input id="qty-'+p.id+'" type="number" min="1" max="999" value="1" aria-label="Quantity"><button class="add-cart" type="button" onclick="addToCart(\''+p.id+'\')">Add to Cart</button></div></article>').join('');
+ if(!items.length)grid.innerHTML='<p>No matching products. Try another search.</p>';
+}
+function addToCart(id){
+ const p=catalogue.find(x=>x.id===id), pack=document.getElementById('pack-'+id).value, qty=Math.max(1,Math.min(999,parseInt(document.getElementById('qty-'+id).value,10)||1));
+ const found=cart.find(x=>x.id===id&&x.pack===pack);
+ if(found)found.qty+=qty;else cart.push({id,name:p.name,pack,qty});
+ renderCart();
+}
+function changeQty(i,d){cart[i].qty+=d;if(cart[i].qty<1)cart.splice(i,1);renderCart();}
+function removeItem(i){cart.splice(i,1);renderCart();}
+function renderCart(){
+ document.getElementById('cartCount').textContent=cart.reduce((n,x)=>n+x.qty,0);
+ const box=document.getElementById('cartItems');
+ if(!cart.length){box.className='cart-empty';box.textContent='Your cart is empty. Add products to prepare a retailer order.';return;}
+ box.className='';
+ box.innerHTML=cart.map((x,i)=>'<div class="cart-row"><div><strong>'+esc(x.name)+'</strong><small>'+esc(x.pack)+'</small></div><div class="cart-actions"><button type="button" onclick="changeQty('+i+',-1)" aria-label="Decrease quantity">−</button> <strong>'+x.qty+'</strong> <button type="button" onclick="changeQty('+i+',1)" aria-label="Increase quantity">+</button></div><button type="button" onclick="removeItem('+i+')">Remove</button></div>').join('');
+}
+function sendRetailerOrder(){
+ if(!cart.length){alert('Please add at least one product to your cart.');return;}
+ const name=document.getElementById('buyerName').value.trim(), phone=document.getElementById('buyerPhone').value.trim(), address=document.getElementById('buyerAddress').value.trim();
+ let msg='Hello SNRB ENTERPRISES, I want to place a retailer order enquiry.\n\n';
+ msg+='Name / Shop: '+(name||'Not provided')+'\nMobile: '+(phone||'Not provided')+'\nDelivery area: '+(address||'Not provided')+'\n\nItems:\n';
+ cart.forEach((x,i)=>msg+=(i+1)+'. '+x.name+' | '+x.pack+' | Qty: '+x.qty+'\n');
+ msg+='\nPlease confirm local availability, final rate and delivery details. This is an order request, not a confirmed order.';
+ window.open('https://wa.me/919709880185?text='+encodeURIComponent(msg),'_blank','noopener');
+}
+document.getElementById('productSearch').addEventListener('input',e=>renderCatalogue(e.target.value));
+renderCatalogue();renderCart();
+</script>
 </body></html>
