@@ -44,6 +44,8 @@ footer{background:#033522;color:#d9e9df;padding:20px 0;font-size:.86rem}.foot{di
 @media(max-width:700px){.auth-grid{grid-template-columns:1fr}}
 
 
+
+.product-slider{overflow:hidden;position:relative;padding:8px 0 18px;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}.product-track{display:flex;gap:16px;width:max-content;animation:productMarquee 48s linear infinite}.product-slider:hover .product-track{animation-play-state:paused}.slide-card{width:230px;min-height:245px;padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,#fff,#eff9f2);box-shadow:0 8px 24px #17452a12;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.slide-visual{width:112px;height:112px;border-radius:28px;background:radial-gradient(circle,#dff5e6,#bde8cc);display:grid;place-items:center;font-size:66px;margin-bottom:10px}.slide-kind{font-size:.7rem;letter-spacing:1.4px;text-transform:uppercase;font-weight:900;color:var(--green)}.slide-card h3{color:var(--dark);margin:5px 0 0;font-size:1.08rem}.slide-card p{color:var(--muted);margin:3px 0 0;font-size:.88rem}@keyframes productMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.product-track{animation:none;flex-wrap:wrap;width:auto}.product-slider{mask-image:none}}@media(max-width:560px){.slide-card{width:190px;min-height:220px}.slide-visual{width:96px;height:96px;font-size:58px}.product-track{gap:12px}}
 </style>
 </head>
 <body>
@@ -54,6 +56,7 @@ footer{background:#033522;color:#d9e9df;padding:20px 0;font-size:.86rem}.foot{di
 <section class="contact" id="contact"><div class="wrap"><div class="head"><div class="eyebrow" style="color:#9fe0b3">Get in touch</div><h2>Contact SNRB ENTERPRISES</h2><p>For retailer supply, product availability and business enquiries.</p></div><div class="contact-grid"><div class="contact-box"><h3>Business Details</h3><p><strong>Business:</strong> SNRB ENTERPRISES</p><p><strong>Business:</strong> Mother Dairy Distribution</p><p><strong>Location:</strong> Saharsa, Bihar, India</p><p><strong>Phone:</strong> <a href="tel:+919709880185">+91 97098 80185</a></p></div><div class="contact-box"><h3>We are one message away</h3><p>Ask about product range, stock, pack sizes and retailer supply.</p><a class="btn" href="https://wa.me/919709880185" target="_blank" rel="noopener">WhatsApp Us</a><a class="btn" href="tel:+919709880185">Call Now</a></div></div></div></section>
 
 
+</main>
 <footer><div class="wrap foot"><span>© <span id="year"></span> SNRB ENTERPRISES. All rights reserved.</span><span>Saharsa, Bihar, India · <a href="admin.html">Business Admin</a></span></div></footer>
 <div class="float"><a class="wa" href="https://wa.me/919709880185?text=Hello%20SNRB%20ENTERPRISES%2C%20I%20want%20to%20enquire%20about%20dairy%20products." target="_blank" rel="noopener">WhatsApp Us</a><a class="call" href="tel:+919709880185">Call Now</a></div>
 <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
