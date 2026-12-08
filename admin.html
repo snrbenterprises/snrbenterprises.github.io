@@ -72,7 +72,11 @@ async function deleteOrder(id,number){
 }
 async function saveProduct(id){
   const price=document.getElementById("price"+id).value,mrp=document.getElementById("mrp"+id).value,stock=document.getElementById("stock"+id).value;
-  const {error}=await db.from("products").update({retailer_price:price===""?null:Number(price),mrp:mrp===""?null:Number(mrp),stock_qty:stock===""?null:Number(stock)}).eq("id",id);
+  const crateField=document.getElementById("crate"+id);
+  if(crateField&&(crateField.value===""||!Number.isFinite(Number(crateField.value))||Number(crateField.value)<0)){say("adminStatus","कृपया इस Milk product का सही 1 Crate Price भरें।");crateField.focus();return;}
+  const update={retailer_price:price===""?null:Number(price),mrp:mrp===""?null:Number(mrp),stock_qty:stock===""?null:Number(stock)};
+  if(crateField)update.crate_price=Number(crateField.value);
+  const {error}=await db.from("products").update(update).eq("id",id);
   say("adminStatus",error?"Product update failed: "+error.message:"Product price / stock saved.");
   if(!error)await loadAdmin();
 }
