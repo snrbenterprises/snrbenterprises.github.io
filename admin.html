@@ -91,6 +91,7 @@ document.getElementById("adminLoginForm").addEventListener("submit",async e=>{
       await db.auth.signOut();throw new Error("Access denied. This account is not the authorized Owner Admin.");
     }
     adminUser=data.user;document.getElementById("adminLogin").classList.add("hidden");document.getElementById("adminDashboard").classList.remove("hidden");
+    document.getElementById("adminDashboard").scrollIntoView({behavior:"smooth",block:"start"});
     say("adminStatus","Login successful. Loading dashboard data...");
     await loadAdmin();say("adminStatus","Secure Admin session active.");
   }catch(err){say("adminStatus","Admin login failed: "+err.message);}
