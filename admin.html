@@ -57,23 +57,52 @@ async function loadAdmin(){
     const groups={};
     (or.data||[]).forEach(o=>{const key=orderDateKey(o.created_at);(groups[key]??=[]).push(o);});
     const dates=Object.keys(groups).sort((x,y)=>y.localeCompare(x));
-    ob.innerHTML=dates.map(key=>'<section class="item"><div class="row"><h3>'+orderDateLabel(key)+'</h3><strong>'+groups[key].length+' Orders</strong></div>'+groups[key].sort((x,y)=>new Date(x.created_at)-new Date(y.created_at)).map((o,index)=>'<div class="item"><strong>'+(index+1)+'. '+esc(o.shop_name_snapshot||"Shop not named")+' · Order #'+esc(o.order_number)+'</strong><small>'+esc(o.contact_phone_snapshot)+' · '+new Date(o.created_at).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",second:"2-digit"})+'</small><ul>'+(o.order_items||[]).map(i=>"<li>"+esc(i.product_name_snapshot)+" · "+esc(i.pack_size_snapshot)+" × "+i.quantity+" · Rate: "+(i.unit_price_snapshot==null?"Unavailable (old order)":"₹"+Number(i.unit_price_snapshot).toFixed(2))+" · Total: "+(i.line_total==null?"Unavailable (old order)":"₹"+Number(i.line_total).toFixed(2))+"</li>").join("")+'</ul><strong>Order subtotal: '+(o.subtotal==null?"Not available":"₹"+Number(o.subtotal).toFixed(2))+'</strong><label>Order status</label><select id="status'+o.id+'"><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="processing">Processing</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select><div class="actions"><button onclick="saveOrder('+JSON.stringify(o.id)+')">Update Order</button><button class="danger" onclick="deleteOrder('+JSON.stringify(o.id)+','+JSON.stringify(String(o.order_number))+')">Delete Order</button></div></div>').join("")+'</section>').join("")||"No orders yet.";
+    ob.innerHTML=dates.map(key=>'<section class="item"><div class="row"><h3>'+orderDateLabel(key)+'</h3><strong>'+groups[key].length+' Orders</strong></div>'+groups[key].sort((x,y)=>new Date(x.created_at)-new Date(y.created_at)).map((o,index)=>'<div class="item"><strong>'+(index+1)+'. '+esc(o.shop_name_snapshot||"Shop not named")+' · Order #'+esc(o.order_number)+'</strong><small>'+esc(o.contact_phone_snapshot)+' · '+new Date(o.created_at).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",second:"2-digit"})+'</small><ul>'+(o.order_items||[]).map(i=>"<li>"+esc(i.product_name_snapshot)+" · "+esc(i.pack_size_snapshot)+" × "+i.quantity+" · Rate: "+(i.unit_price_snapshot==null?"Unavailable (old order)":"₹"+Number(i.unit_price_snapshot).toFixed(2))+" · Total: "+(i.line_total==null?"Unavailable (old order)":"₹"+Number(i.line_total).toFixed(2))+"</li>").join("")+'</ul><strong>Order subtotal: '+(o.subtotal==null?"Not available":"₹"+Number(o.subtotal).toFixed(2))+'</strong><label>Order status</label><select id="status'+o.id+'"><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="processing">Processing</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select><div id="orderActionStatus'+o.id+'" class="status" style="display:none"></div><div class="actions"><button onclick="saveOrder('+JSON.stringify(o.id)+')">Update Order</button><button class="danger" onclick="deleteOrder('+JSON.stringify(o.id)+','+JSON.stringify(String(o.order_number))+')">Delete Order</button></div></div>').join("")+'</section>').join("")||"No orders yet.";
     (or.data||[]).forEach(o=>{const e=document.getElementById("status"+o.id);if(e)e.value=o.status;});
     stage("Dashboard ready. "+(prodCountText())+" Orders: "+(or.data||[]).length+".");
   }catch(err){ob.textContent="ORDERS ERROR: "+(err.message||String(err));stage("Orders loading failed: "+(err.message||String(err)));}
   function prodCountText(){return "Products section checked.";}
 }
 async function saveOrder(id){
-  const value=document.getElementById("status"+id).value;
-  const {error}=await db.from("orders").update({status:value}).eq("id",id);
-  say("adminStatus",error?"Order update failed: "+error.message:"Order status updated.");
-  if(!error)await loadAdmin();
+  const select=document.getElementById("status"+id);
+  const status=document.getElementById("orderActionStatus"+id);
+  const card=select?.closest(".item");
+  const buttons=card?[...card.querySelectorAll(".actions button")]:[];
+  const show=(message,ok)=>{if(status){status.style.display="block";status.textContent=message;status.style.background=ok?"#eaf6ef":"#fff0f0";status.style.color=ok?"#064b36":"#9b1c1c";}};
+  if(!select){say("adminStatus","Order status control नहीं मिला। Refresh करके फिर कोशिश करें।");return;}
+  buttons.forEach(b=>b.disabled=true);
+  show("Updating order status…",true);
+  try{
+    const {data,error}=await db.from("orders").update({status:select.value}).eq("id",id).select("id,status").single();
+    if(error)throw error;
+    if(!data)throw new Error("Database ने status update की पुष्टि नहीं की।");
+    show("✓ ORDER UPDATED — Status: "+data.status,true);
+    say("adminStatus","Order status successfully updated.");
+  }catch(err){
+    show("✕ UPDATE FAILED — "+(err.message||String(err)),false);
+    say("adminStatus","Order update failed: "+(err.message||String(err)));
+  }finally{buttons.forEach(b=>b.disabled=false);}
 }
 async function deleteOrder(id,number){
-  if(!confirm("Permanently delete Order #"+number+" and its order items? This cannot be undone."))return;
-  const {error}=await db.from("orders").delete().eq("id",id);
-  say("adminStatus",error?"Order deletion failed: "+error.message:"Order #"+number+" and its items were deleted.");
-  if(!error)await loadAdmin();
+  if(!confirm("क्या आप Order #"+number+" और उसके सभी Order Items को हमेशा के लिए Delete करना चाहते हैं? यह वापस नहीं होगा।"))return;
+  const select=document.getElementById("status"+id);
+  const status=document.getElementById("orderActionStatus"+id);
+  const card=select?.closest(".item");
+  const buttons=card?[...card.querySelectorAll(".actions button")]:[];
+  const show=(message,ok)=>{if(status){status.style.display="block";status.textContent=message;status.style.background=ok?"#eaf6ef":"#fff0f0";status.style.color=ok?"#064b36":"#9b1c1c";}};
+  buttons.forEach(b=>b.disabled=true);
+  show("Deleting order…",true);
+  try{
+    const {data,error}=await db.from("orders").delete().eq("id",id).select("id").single();
+    if(error)throw error;
+    if(!data)throw new Error("Database ने delete की पुष्टि नहीं की।");
+    if(card)card.remove();
+    say("adminStatus","✓ Order #"+number+" deleted successfully. उसके सभी Order Items भी हट गए।");
+  }catch(err){
+    show("✕ DELETE FAILED — "+(err.message||String(err)),false);
+    say("adminStatus","Order deletion failed: "+(err.message||String(err)));
+    buttons.forEach(b=>b.disabled=false);
+  }
 }
 async function saveProduct(id){
   const status=document.getElementById("saveStatus"+id);
