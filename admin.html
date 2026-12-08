@@ -40,7 +40,7 @@ async function loadAdmin(){
   try{
     const prod=await db.from("products").select("*").eq("active",true);
     if(prod.error) throw prod.error;
-    pb.innerHTML=[...(prod.data||[])].sort((a,b)=>productOrder.indexOf(a.sku)-productOrder.indexOf(b.sku)).map(p=>'<div class="item"><strong>'+esc(p.name)+' · '+esc(p.pack_size)+'</strong><div class="grid"><div><label>'+(p.category==="Milk"?"Retailer price (₹) · Admin only":"Retailer price (₹)")+'</label><input id="price'+p.id+'" type="number" min="0" step=".01" value="'+(p.retailer_price??"")+'"></div>'+(p.category==="Milk"?'<div><label>1 Crate Price (₹) *</label><input id="crate'+p.id+'" type="number" min="0" step=".01" value="'+(p.crate_price??"")+'" placeholder="Enter crate rate"></div>':"")+'<div><label>MRP (₹)</label><input id="mrp'+p.id+'" type="number" min="0" step=".01" value="'+(p.mrp??"")+'"></div><div><label>Stock quantity</label><input id="stock'+p.id+'" type="number" min="0" step="1" value="'+(p.stock_qty??"")+'"></div></div><button onclick="saveProduct('+JSON.stringify(p.id)+')">Save Price / Stock</button></div>').join("")||"No active products found.";
+    pb.innerHTML=[...(prod.data||[])].sort((a,b)=>productOrder.indexOf(a.sku)-productOrder.indexOf(b.sku)).map(p=>'<div class="item"><strong>'+esc(p.name)+' · '+esc(p.pack_size)+'</strong><div class="grid"><div><label>'+(p.category==="Milk"?"Retailer price (₹) · Admin only":"Retailer price (₹)")+'</label><input id="price'+p.id+'" type="number" min="0" step=".01" value="'+(p.retailer_price??"")+'"></div>'+(p.category==="Milk"?'<div><label>1 Crate Price (₹) *</label><input id="crate'+p.id+'" type="number" min="0" step=".01" value="'+(p.crate_price??"")+'" placeholder="Enter crate rate"></div>':"")+'<div><label>MRP (₹)</label><input id="mrp'+p.id+'" type="number" min="0" step=".01" value="'+(p.mrp??"")+'"></div><div><label>Stock quantity</label><input id="stock'+p.id+'" type="number" min="0" step="1" value="'+(p.stock_qty??"")+'"></div></div><div id="saveStatus'+p.id+'" class="status" style="display:none"></div><button type="button" onclick="saveProduct('+JSON.stringify(p.id)+')">Save Price / Stock</button></div>').join("")||"No active products found.";
   }catch(err){pb.textContent="Products load failed: "+(err.message||String(err));}
   try{
     const or=await db.from("orders").select("*,order_items(*)").order("created_at",{ascending:false}).limit(500);
@@ -74,25 +74,32 @@ async function deleteOrder(id,number){
   if(!error)await loadAdmin();
 }
 async function saveProduct(id){
-  const price=document.getElementById("price"+id).value,mrp=document.getElementById("mrp"+id).value,stock=document.getElementById("stock"+id).value;
-  const crateField=document.getElementById("crate"+id);
-  if(crateField&&(crateField.value===""||!Number.isFinite(Number(crateField.value))||Number(crateField.value)<0)){say("adminStatus","कृपया इस Milk product का सही 1 Crate Price भरें।");document.getElementById("adminStatus").scrollIntoView({behavior:"smooth",block:"center"});crateField.focus();return;}
-  const update={retailer_price:price===""?null:Number(price),mrp:mrp===""?null:Number(mrp),stock_qty:stock===""?null:Number(stock)};
-  if(crateField)update.crate_price=Number(crateField.value);
-  const buttons=[...document.querySelectorAll('button[onclick="saveProduct('+JSON.stringify(id)+')"]')];
-  buttons.forEach(b=>{b.disabled=true;b.textContent="Saving...";});
+  const status=document.getElementById("saveStatus"+id);
+  const button=status?.nextElementSibling;
+  const show=(message,ok)=>{
+    if(status){status.style.display="block";status.textContent=message;status.style.background=ok?"#eaf6ef":"#fff0f0";status.style.color=ok?"#064b36":"#9b1c1c";}
+  };
   try{
+    const price=document.getElementById("price"+id)?.value;
+    const mrp=document.getElementById("mrp"+id)?.value;
+    const stock=document.getElementById("stock"+id)?.value;
+    const crateField=document.getElementById("crate"+id);
+    if(price===undefined||mrp===undefined||stock===undefined)throw new Error("Price/stock input नहीं मिला। पेज refresh करके फिर कोशिश करें।");
+    if(crateField&&(crateField.value===""||!Number.isFinite(Number(crateField.value))||Number(crateField.value)<0)){
+      show("Save नहीं हुआ: सही 1 Crate Price भरें।",false);crateField.focus();return;
+    }
+    const update={retailer_price:price===""?null:Number(price),mrp:mrp===""?null:Number(mrp),stock_qty:stock===""?null:Number(stock)};
+    if(crateField)update.crate_price=Number(crateField.value);
+    if(button){button.disabled=true;button.textContent="Saving...";}
+    show("Database में save हो रहा है…",true);
     const {data,error}=await db.from("products").update(update).eq("id",id).select("id,sku,retailer_price,crate_price,mrp,stock_qty").single();
     if(error)throw error;
-    if(!data)throw new Error("Database did not confirm the saved product row.");
-    say("adminStatus","✓ Saved successfully: "+data.sku+" · Retailer price ₹"+(data.retailer_price??"—")+" · Crate ₹"+(data.crate_price??"—")+" · MRP ₹"+(data.mrp??"—")+" · Stock "+(data.stock_qty??"—"));
-    document.getElementById("adminStatus").scrollIntoView({behavior:"smooth",block:"center"});
-    await loadAdmin();
+    if(!data)throw new Error("Database ने save की पुष्टि नहीं की।");
+    show("✓ SAVE SUCCESSFUL — "+data.sku+" | Retailer ₹"+(data.retailer_price??"—")+" | Crate ₹"+(data.crate_price??"—")+" | MRP ₹"+(data.mrp??"—")+" | Stock "+(data.stock_qty??"—"),true);
   }catch(err){
-    say("adminStatus","Save failed: "+(err.message||String(err))+" — कोई बदलाव confirm नहीं हुआ।");
-    document.getElementById("adminStatus").scrollIntoView({behavior:"smooth",block:"center"});
+    show("✕ SAVE FAILED — "+(err.message||String(err)),false);
   }finally{
-    buttons.forEach(b=>{b.disabled=false;b.textContent="Save Price / Stock";});
+    if(button){button.disabled=false;button.textContent="Save Price / Stock";}
   }
 }
 document.getElementById("adminLoginForm").addEventListener("submit",async e=>{
