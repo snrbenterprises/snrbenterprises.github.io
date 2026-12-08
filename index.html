@@ -71,6 +71,14 @@ footer{background:#033522;color:#d9e9df;padding:20px 0;font-size:.86rem}.foot{di
 @media(max-width:820px){.static-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.static-gallery{gap:11px}.static-product-image{height:150px}.static-product .pbody{padding:10px}.static-product .pbody h3{font-size:.98rem}.static-product .pbody p{font-size:.8rem}}
 
+
+/* SNRB distributor introduction video */
+.video-section{background:#f1f9f3}
+.video-frame{max-width:900px;margin:0 auto;background:#062f20;padding:10px;border-radius:22px;box-shadow:0 16px 40px #06452e22}
+.video-frame video{display:block;width:100%;max-height:520px;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:14px}
+.video-caption{text-align:center;color:var(--muted);font-size:.9rem;margin:14px auto 0;max-width:760px}
+@media(max-width:560px){.video-frame{padding:6px;border-radius:16px}.video-frame video{aspect-ratio:9/16;max-height:72vh;object-fit:contain}}
+
 </style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2049205049808561"
      crossorigin="anonymous"></script>
@@ -132,6 +140,24 @@ footer{background:#033522;color:#d9e9df;padding:20px 0;font-size:.86rem}.foot{di
   </div>
 </section>
 
+
+<section class="video-section" id="distribution-video">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">A message from our distributor</div>
+      <h2>Meet SNRB ENTERPRISES</h2>
+      <p>Watch our short introduction to Mother Dairy distribution and retailer supply in Saharsa.</p>
+    </div>
+    <div class="video-frame">
+      <video id="snrbIntroVideo" controls muted playsinline loop preload="metadata" poster="assets/shop-front.jpg">
+        <source src="assets/snrb-distribution-video.mp4" type="video/mp4">
+        Your browser does not support HTML5 video.
+      </video>
+    </div>
+    <p class="video-caption">The video starts automatically when it comes into view. Sound is muted for automatic playback; tap the sound control to listen.</p>
+  </div>
+</section>
+
 <section class="distribution" id="distribution">
   <div class="wrap">
     <div class="head">
@@ -190,5 +216,25 @@ footer{background:#033522;color:#d9e9df;padding:20px 0;font-size:.86rem}.foot{di
 <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
 
 
+
+
+<script>
+(function(){
+  const video=document.getElementById('snrbIntroVideo');
+  if(!video) return;
+  if(!('IntersectionObserver' in window)) return;
+  const observer=new IntersectionObserver((entries)=>{
+    entries.forEach((entry)=>{
+      if(entry.isIntersecting && entry.intersectionRatio>=0.5){
+        const playPromise=video.play();
+        if(playPromise && typeof playPromise.catch==='function') playPromise.catch(()=>{});
+      }else{
+        video.pause();
+      }
+    });
+  },{threshold:[0,0.5,1]});
+  observer.observe(video);
+})();
+</script>
 
 </body></html>
