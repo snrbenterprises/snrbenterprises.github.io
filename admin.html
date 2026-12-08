@@ -38,6 +38,7 @@ async function loadAdmin(){
   const stage=(message)=>{if(status)status.textContent=message;};
   ob.textContent="Connecting to orders...";
   pb.textContent="Connecting to products...";
+  pb.onclick=event=>{const button=event.target.closest("button[data-save-product]");if(button){event.preventDefault();saveProduct(button.dataset.saveProduct);}};
   const productOrder=["COW-MILK-500G","COW-MILK-1KG","ST-MILK-500G","ST-MILK-1KG","GOLD-500G","GOLD-1KG","DAHI-80G","DAHI-200G","DAHI-400G","DAHI-1KG","DAHI-5KG","DAHI-15KG","PANEER-200G"];
   const withTimeout=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" request timed out after 12 seconds")),12000))]);
   stage("Admin authenticated. Loading products…");
@@ -45,7 +46,7 @@ async function loadAdmin(){
     const prod=await withTimeout(db.from("products").select("id,sku,name,category,pack_size,retailer_price,crate_price,mrp,stock_qty").eq("active",true),"Products");
     if(prod.error) throw prod.error;
     const rows=[...(prod.data||[])].sort((a,b)=>productOrder.indexOf(a.sku)-productOrder.indexOf(b.sku));
-    pb.innerHTML=rows.map(p=>'<div class="item"><strong>'+esc(p.name)+' · '+esc(p.pack_size)+'</strong><div class="grid"><div><label>'+(p.category==="Milk"?"Retailer price (₹) · Admin only":"Retailer price (₹)")+'</label><input id="price'+p.id+'" type="number" min="0" step=".01" value="'+(p.retailer_price??"")+'"></div>'+(p.category==="Milk"?'<div><label>1 Crate Price (₹) *</label><input id="crate'+p.id+'" type="number" min="0" step=".01" value="'+(p.crate_price??"")+'" placeholder="Enter crate rate"></div>':"")+'<div><label>MRP (₹)</label><input id="mrp'+p.id+'" type="number" min="0" step=".01" value="'+(p.mrp??"")+'"></div><div><label>Stock quantity</label><input id="stock'+p.id+'" type="number" min="0" step="1" value="'+(p.stock_qty??"")+'"></div></div><div id="saveStatus'+p.id+'" class="status" style="display:none"></div><button type="button" onclick="saveProduct('+JSON.stringify(p.id)+')">Save Price / Stock</button></div>').join("")||"No active products found.";
+    pb.innerHTML=rows.map(p=>'<div class="item"><strong>'+esc(p.name)+' · '+esc(p.pack_size)+'</strong><div class="grid"><div><label>'+(p.category==="Milk"?"Retailer price (₹) · Admin only":"Retailer price (₹)")+'</label><input id="price'+p.id+'" type="number" min="0" step=".01" value="'+(p.retailer_price??"")+'"></div>'+(p.category==="Milk"?'<div><label>1 Crate Price (₹) *</label><input id="crate'+p.id+'" type="number" min="0" step=".01" value="'+(p.crate_price??"")+'" placeholder="Enter crate rate"></div>':"")+'<div><label>MRP (₹)</label><input id="mrp'+p.id+'" type="number" min="0" step=".01" value="'+(p.mrp??"")+'"></div><div><label>Stock quantity</label><input id="stock'+p.id+'" type="number" min="0" step="1" value="'+(p.stock_qty??"")+'"></div></div><div id="saveStatus'+p.id+'" class="status" style="display:none"></div><button type="button" data-save-product="'+esc(p.id)+'">Save Price / Stock</button></div>').join("")||"No active products found.";
     stage("Products loaded: "+rows.length+". Loading orders…");
   }catch(err){pb.textContent="PRODUCTS ERROR: "+(err.message||String(err));stage("Product loading failed: "+(err.message||String(err)));}
   try{
@@ -76,7 +77,7 @@ async function deleteOrder(id,number){
 }
 async function saveProduct(id){
   const status=document.getElementById("saveStatus"+id);
-  const button=status?.nextElementSibling;
+  const button=status?.parentElement?.querySelector("button[data-save-product]");
   const show=(message,ok)=>{
     if(status){status.style.display="block";status.textContent=message;status.style.background=ok?"#eaf6ef":"#fff0f0";status.style.color=ok?"#064b36":"#9b1c1c";}
   };
