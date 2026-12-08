@@ -34,32 +34,33 @@ document.getElementById("showOrdersTab").addEventListener("click",()=>showAdminT
 document.getElementById("showPricesTab").addEventListener("click",()=>showAdminTab("prices"));
 async function loadAdmin(){
   const ob=document.getElementById("orders"),pb=document.getElementById("products");
-  ob.textContent="Loading orders...";
-  pb.textContent="Loading products...";
+  const status=document.getElementById("adminStatus");
+  const stage=(message)=>{if(status)status.textContent=message;};
+  ob.textContent="Connecting to orders...";
+  pb.textContent="Connecting to products...";
   const productOrder=["COW-MILK-500G","COW-MILK-1KG","ST-MILK-500G","ST-MILK-1KG","GOLD-500G","GOLD-1KG","DAHI-80G","DAHI-200G","DAHI-400G","DAHI-1KG","DAHI-5KG","DAHI-15KG","PANEER-200G"];
+  const withTimeout=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" request timed out after 12 seconds")),12000))]);
+  stage("Admin authenticated. Loading products…");
   try{
-    const prod=await db.from("products").select("id,sku,name,category,pack_size,retailer_price,crate_price,mrp,stock_qty").eq("active",true);
+    const prod=await withTimeout(db.from("products").select("id,sku,name,category,pack_size,retailer_price,crate_price,mrp,stock_qty").eq("active",true),"Products");
     if(prod.error) throw prod.error;
-    pb.innerHTML=[...(prod.data||[])].sort((a,b)=>productOrder.indexOf(a.sku)-productOrder.indexOf(b.sku)).map(p=>'<div class="item"><strong>'+esc(p.name)+' · '+esc(p.pack_size)+'</strong><div class="grid"><div><label>'+(p.category==="Milk"?"Retailer price (₹) · Admin only":"Retailer price (₹)")+'</label><input id="price'+p.id+'" type="number" min="0" step=".01" value="'+(p.retailer_price??"")+'"></div>'+(p.category==="Milk"?'<div><label>1 Crate Price (₹) *</label><input id="crate'+p.id+'" type="number" min="0" step=".01" value="'+(p.crate_price??"")+'" placeholder="Enter crate rate"></div>':"")+'<div><label>MRP (₹)</label><input id="mrp'+p.id+'" type="number" min="0" step=".01" value="'+(p.mrp??"")+'"></div><div><label>Stock quantity</label><input id="stock'+p.id+'" type="number" min="0" step="1" value="'+(p.stock_qty??"")+'"></div></div><div id="saveStatus'+p.id+'" class="status" style="display:none"></div><button type="button" onclick="saveProduct('+JSON.stringify(p.id)+')">Save Price / Stock</button></div>').join("")||"No active products found."; if((prod.data||[]).length) pb.insertAdjacentHTML("afterbegin",'<p class="muted">✓ '+(prod.data||[]).length+' active products loaded</p>');
-  }catch(err){pb.textContent="Products load failed: "+(err.message||String(err));}
+    const rows=[...(prod.data||[])].sort((a,b)=>productOrder.indexOf(a.sku)-productOrder.indexOf(b.sku));
+    pb.innerHTML=rows.map(p=>'<div class="item"><strong>'+esc(p.name)+' · '+esc(p.pack_size)+'</strong><div class="grid"><div><label>'+(p.category==="Milk"?"Retailer price (₹) · Admin only":"Retailer price (₹)")+'</label><input id="price'+p.id+'" type="number" min="0" step=".01" value="'+(p.retailer_price??"")+'"></div>'+(p.category==="Milk"?'<div><label>1 Crate Price (₹) *</label><input id="crate'+p.id+'" type="number" min="0" step=".01" value="'+(p.crate_price??"")+'" placeholder="Enter crate rate"></div>':"")+'<div><label>MRP (₹)</label><input id="mrp'+p.id+'" type="number" min="0" step=".01" value="'+(p.mrp??"")+'"></div><div><label>Stock quantity</label><input id="stock'+p.id+'" type="number" min="0" step="1" value="'+(p.stock_qty??"")+'"></div></div><div id="saveStatus'+p.id+'" class="status" style="display:none"></div><button type="button" onclick="saveProduct('+JSON.stringify(p.id)+')">Save Price / Stock</button></div>').join("")||"No active products found.";
+    stage("Products loaded: "+rows.length+". Loading orders…");
+  }catch(err){pb.textContent="PRODUCTS ERROR: "+(err.message||String(err));stage("Product loading failed: "+(err.message||String(err)));}
   try{
-    const or=await db.from("orders").select("*,order_items(*)").order("created_at",{ascending:false}).limit(500);
+    const or=await withTimeout(db.from("orders").select("*,order_items(*)").order("created_at",{ascending:false}).limit(500),"Orders");
     if(or.error) throw or.error;
     function orderDateKey(value){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));}
     function orderDateLabel(key){const [y,m,d]=key.split("-").map(Number);return new Date(Date.UTC(y,m-1,d,6)).toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"});}
     const groups={};
     (or.data||[]).forEach(o=>{const key=orderDateKey(o.created_at);(groups[key]??=[]).push(o);});
     const dates=Object.keys(groups).sort((x,y)=>y.localeCompare(x));
-    ob.innerHTML=dates.map(key=>{
-      const dayOrders=groups[key].sort((x,y)=>new Date(x.created_at)-new Date(y.created_at));
-      return '<section class="item"><div class="row"><h3>'+orderDateLabel(key)+'</h3><strong>'+dayOrders.length+' Orders</strong></div>'+
-        dayOrders.map((o,index)=>'<div class="item"><strong>'+(index+1)+'. '+esc(o.shop_name_snapshot||"Shop not named")+' · Order #'+esc(o.order_number)+'</strong><small>'+esc(o.contact_phone_snapshot)+' · '+new Date(o.created_at).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",second:"2-digit"})+'</small><ul>'+
-        (o.order_items||[]).map(i=>"<li>"+esc(i.product_name_snapshot)+" · "+esc(i.pack_size_snapshot)+" × "+i.quantity+" · Rate: "+(i.unit_price_snapshot==null?"Unavailable (old order)":"₹"+Number(i.unit_price_snapshot).toFixed(2))+" · Total: "+(i.line_total==null?"Unavailable (old order)":"₹"+Number(i.line_total).toFixed(2))+"</li>").join("")+
-        '</ul><strong>Order subtotal: '+(o.subtotal==null?"Not available":"₹"+Number(o.subtotal).toFixed(2))+'</strong><label>Order status</label><select id="status'+o.id+'"><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="processing">Processing</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select><div class="actions"><button onclick="saveOrder('+JSON.stringify(o.id)+')">Update Order</button><button class="danger" onclick="deleteOrder('+JSON.stringify(o.id)+','+JSON.stringify(String(o.order_number))+')">Delete Order</button></div></div>').join("")+
-        '</section>';
-    }).join("")||"No orders yet.";
+    ob.innerHTML=dates.map(key=>'<section class="item"><div class="row"><h3>'+orderDateLabel(key)+'</h3><strong>'+groups[key].length+' Orders</strong></div>'+groups[key].sort((x,y)=>new Date(x.created_at)-new Date(y.created_at)).map((o,index)=>'<div class="item"><strong>'+(index+1)+'. '+esc(o.shop_name_snapshot||"Shop not named")+' · Order #'+esc(o.order_number)+'</strong><small>'+esc(o.contact_phone_snapshot)+' · '+new Date(o.created_at).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",second:"2-digit"})+'</small><ul>'+(o.order_items||[]).map(i=>"<li>"+esc(i.product_name_snapshot)+" · "+esc(i.pack_size_snapshot)+" × "+i.quantity+" · Rate: "+(i.unit_price_snapshot==null?"Unavailable (old order)":"₹"+Number(i.unit_price_snapshot).toFixed(2))+" · Total: "+(i.line_total==null?"Unavailable (old order)":"₹"+Number(i.line_total).toFixed(2))+"</li>").join("")+'</ul><strong>Order subtotal: '+(o.subtotal==null?"Not available":"₹"+Number(o.subtotal).toFixed(2))+'</strong><label>Order status</label><select id="status'+o.id+'"><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="processing">Processing</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select><div class="actions"><button onclick="saveOrder('+JSON.stringify(o.id)+')">Update Order</button><button class="danger" onclick="deleteOrder('+JSON.stringify(o.id)+','+JSON.stringify(String(o.order_number))+')">Delete Order</button></div></div>').join("")+'</section>').join("")||"No orders yet.";
     (or.data||[]).forEach(o=>{const e=document.getElementById("status"+o.id);if(e)e.value=o.status;});
-  }catch(err){ob.textContent="Orders load failed: "+(err.message||String(err));}
+    stage("Dashboard ready. "+(prodCountText())+" Orders: "+(or.data||[]).length+".");
+  }catch(err){ob.textContent="ORDERS ERROR: "+(err.message||String(err));stage("Orders loading failed: "+(err.message||String(err)));}
+  function prodCountText(){return "Products section checked.";}
 }
 async function saveOrder(id){
   const value=document.getElementById("status"+id).value;
