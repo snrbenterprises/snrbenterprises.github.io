@@ -57,8 +57,9 @@ async function loadAdmin(){
     const groups={};
     (or.data||[]).forEach(o=>{const key=orderDateKey(o.created_at);(groups[key]??=[]).push(o);});
     const dates=Object.keys(groups).sort((x,y)=>y.localeCompare(x));
-    ob.innerHTML=dates.map(key=>'<section class="item"><div class="row"><h3>'+orderDateLabel(key)+'</h3><strong>'+groups[key].length+' Orders</strong></div>'+groups[key].sort((x,y)=>new Date(x.created_at)-new Date(y.created_at)).map((o,index)=>'<div class="item"><strong>'+(index+1)+'. '+esc(o.shop_name_snapshot||"Shop not named")+' · Order #'+esc(o.order_number)+'</strong><small>'+esc(o.contact_phone_snapshot)+' · '+new Date(o.created_at).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",second:"2-digit"})+'</small><ul>'+(o.order_items||[]).map(i=>"<li>"+esc(i.product_name_snapshot)+" · "+esc(i.pack_size_snapshot)+" × "+i.quantity+" · Rate: "+(i.unit_price_snapshot==null?"Unavailable (old order)":"₹"+Number(i.unit_price_snapshot).toFixed(2))+" · Total: "+(i.line_total==null?"Unavailable (old order)":"₹"+Number(i.line_total).toFixed(2))+"</li>").join("")+'</ul><strong>Order subtotal: '+(o.subtotal==null?"Not available":"₹"+Number(o.subtotal).toFixed(2))+'</strong><label>Order status</label><select id="status'+o.id+'"><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="processing">Processing</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select><div id="orderActionStatus'+o.id+'" class="status" style="display:none"></div><div class="actions"><button onclick="saveOrder('+JSON.stringify(o.id)+')">Update Order</button><button class="danger" onclick="deleteOrder('+JSON.stringify(o.id)+','+JSON.stringify(String(o.order_number))+')">Delete Order</button></div></div>').join("")+'</section>').join("")||"No orders yet.";
+    ob.innerHTML=dates.map(key=>'<section class="item"><div class="row"><h3>'+orderDateLabel(key)+'</h3><strong>'+groups[key].length+' Orders</strong></div>'+groups[key].sort((x,y)=>new Date(x.created_at)-new Date(y.created_at)).map((o,index)=>'<div class="item"><strong>'+(index+1)+'. '+esc(o.shop_name_snapshot||"Shop not named")+' · Order #'+esc(o.order_number)+'</strong><small>'+esc(o.contact_phone_snapshot)+' · '+new Date(o.created_at).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",second:"2-digit"})+'</small><ul>'+(o.order_items||[]).map(i=>"<li>"+esc(i.product_name_snapshot)+" · "+esc(i.pack_size_snapshot)+" × "+i.quantity+" · Rate: "+(i.unit_price_snapshot==null?"Unavailable (old order)":"₹"+Number(i.unit_price_snapshot).toFixed(2))+" · Total: "+(i.line_total==null?"Unavailable (old order)":"₹"+Number(i.line_total).toFixed(2))+"</li>").join("")+'</ul><strong>Order subtotal: '+(o.subtotal==null?"Not available":"₹"+Number(o.subtotal).toFixed(2))+'</strong><label>Order status</label><select id="status'+o.id+'"><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="processing">Processing</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select><div id="orderActionStatus'+o.id+'" class="status" style="display:none"></div><div class="actions"><button type="button" data-order-action="update" data-order-id="'+esc(o.id)+'">Update Order</button><button type="button" class="danger" data-order-action="delete" data-order-id="'+esc(o.id)+'" data-order-number="'+esc(o.order_number)+'" data-shop-name="'+esc(o.shop_name_snapshot||"Shop not named")+'">Delete Order</button></div></div>').join("")+'</section>').join("")||"No orders yet.";
     (or.data||[]).forEach(o=>{const e=document.getElementById("status"+o.id);if(e)e.value=o.status;});
+    ob.onclick=event=>{const button=event.target.closest("button[data-order-action]");if(!button)return;event.preventDefault();const id=button.dataset.orderId;if(button.dataset.orderAction==="update")saveOrder(id);else if(button.dataset.orderAction==="delete")deleteOrder(id,button.dataset.orderNumber,button.dataset.shopName);};
     stage("Dashboard ready. "+(prodCountText())+" Orders: "+(or.data||[]).length+".");
   }catch(err){ob.textContent="ORDERS ERROR: "+(err.message||String(err));stage("Orders loading failed: "+(err.message||String(err)));}
   function prodCountText(){return "Products section checked.";}
@@ -83,8 +84,8 @@ async function saveOrder(id){
     say("adminStatus","Order update failed: "+(err.message||String(err)));
   }finally{buttons.forEach(b=>b.disabled=false);}
 }
-async function deleteOrder(id,number){
-  if(!confirm("क्या आप Order #"+number+" और उसके सभी Order Items को हमेशा के लिए Delete करना चाहते हैं? यह वापस नहीं होगा।"))return;
+async function deleteOrder(id,number,shopName){
+  if(!confirm("क्या आप Order #"+number+" ("+shopName+") और उसके सभी Order Items को हमेशा के लिए Delete करना चाहते हैं? यह वापस नहीं होगा।"))return;
   const select=document.getElementById("status"+id);
   const status=document.getElementById("orderActionStatus"+id);
   const card=select?.closest(".item");
@@ -96,7 +97,10 @@ async function deleteOrder(id,number){
     const {data,error}=await db.from("orders").delete().eq("id",id).select("id").single();
     if(error)throw error;
     if(!data)throw new Error("Database ने delete की पुष्टि नहीं की।");
+    const daySection=card?.parentElement;
     if(card)card.remove();
+    const count=daySection?.querySelector(".row strong");
+    if(count){const n=Math.max(0,Number.parseInt(count.textContent,10)-1);count.textContent=n+" Orders";if(n===0)daySection.remove();}
     say("adminStatus","✓ Order #"+number+" deleted successfully. उसके सभी Order Items भी हट गए।");
   }catch(err){
     show("✕ DELETE FAILED — "+(err.message||String(err)),false);
