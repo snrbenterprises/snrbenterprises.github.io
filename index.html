@@ -74,7 +74,7 @@ footer{background:#033522;color:#d9e9df;padding:20px 0;font-size:.86rem}.foot{di
 
 /* SNRB distributor introduction video */
 .video-section{background:#f1f9f3}
-.video-frame{max-width:900px;margin:0 auto;background:#062f20;padding:10px;border-radius:22px;box-shadow:0 16px 40px #06452e22}
+.video-frame{max-width:900px;margin:0 auto;background:#062f20;padding:10px;border-radius:22px;box-shadow:0 16px 40px #06452e22;position:relative}.video-sound-button{position:absolute;right:22px;bottom:22px;border:0;border-radius:24px;background:#087b4b;color:#fff;padding:11px 16px;font-weight:800;box-shadow:0 3px 14px #0006;cursor:pointer}.video-sound-button[hidden]{display:none!important}
 .video-frame video{display:block;width:100%;max-height:520px;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:14px}
 .video-caption{text-align:center;color:var(--muted);font-size:.9rem;margin:14px auto 0;max-width:760px}
 @media(max-width:560px){.video-frame{padding:6px;border-radius:16px}.video-frame video{aspect-ratio:9/16;max-height:72vh;object-fit:contain}}
@@ -149,12 +149,13 @@ footer{background:#033522;color:#d9e9df;padding:20px 0;font-size:.86rem}.foot{di
       <p>Watch our short introduction to Mother Dairy distribution and retailer supply in Saharsa.</p>
     </div>
     <div class="video-frame">
-      <video id="snrbIntroVideo" controls muted playsinline loop preload="metadata" poster="assets/shop-front.jpg">
-        <source src="assets/snrb-distribution-video-new.mp4" type="video/mp4">
+      <video id="snrbIntroVideo" controls playsinline loop preload="none" poster="assets/shop-front.jpg?v=20261208">
+        <source src="assets/snrb-distribution-video-new.mp4?v=20261208" type="video/mp4">
         Your browser does not support HTML5 video.
       </video>
+      <button id="snrbSoundButton" type="button" class="video-sound-button" aria-label="Turn video sound on">🔊 आवाज़ चालू करें</button>
     </div>
-    <p class="video-caption">The video starts automatically when it comes into view. Sound is muted for automatic playback; tap the sound control to listen.</p>
+    <p class="video-caption">The video plays automatically when it comes into view. If your browser blocks automatic sound, tap “आवाज़ चालू करें”.</p>
   </div>
 </section>
 
@@ -221,13 +222,47 @@ footer{background:#033522;color:#d9e9df;padding:20px 0;font-size:.86rem}.foot{di
 <script>
 (function(){
   const video=document.getElementById('snrbIntroVideo');
-  if(!video) return;
-  if(!('IntersectionObserver' in window)) return;
+  const soundButton=document.getElementById('snrbSoundButton');
+  if(!video || !soundButton) return;
+  let videoInView=false;
+  function showSoundButton(show){ soundButton.hidden=!show; }
+  function tryPlayWithSound(){
+    video.muted=false;
+    video.volume=1;
+    const attempt=video.play();
+    if(attempt && typeof attempt.then==='function'){
+      attempt.then(()=>showSoundButton(false)).catch(()=>{
+        video.muted=true;
+        const fallback=video.play();
+        if(fallback && typeof fallback.catch==='function') fallback.catch(()=>{});
+        showSoundButton(true);
+      });
+    }else{
+      showSoundButton(video.muted);
+    }
+  }
+  soundButton.addEventListener('click',function(){
+    video.muted=false;
+    video.volume=1;
+    const attempt=video.play();
+    if(attempt && typeof attempt.then==='function'){
+      attempt.then(()=>showSoundButton(false)).catch(()=>showSoundButton(true));
+    }else{
+      showSoundButton(false);
+    }
+  });
+  video.addEventListener('volumechange',function(){
+    if(!video.muted && video.volume>0) showSoundButton(false);
+  });
+  if(!('IntersectionObserver' in window)){
+    showSoundButton(true);
+    return;
+  }
   const observer=new IntersectionObserver((entries)=>{
     entries.forEach((entry)=>{
-      if(entry.isIntersecting && entry.intersectionRatio>=0.5){
-        const playPromise=video.play();
-        if(playPromise && typeof playPromise.catch==='function') playPromise.catch(()=>{});
+      videoInView=entry.isIntersecting && entry.intersectionRatio>=0.5;
+      if(videoInView){
+        tryPlayWithSound();
       }else{
         video.pause();
       }
