@@ -52,7 +52,7 @@ async function loadAdmin(){
     stage("Products loaded: "+rows.length+". Loading orders…");
   }catch(err){pb.textContent="PRODUCTS ERROR: "+(err.message||String(err));stage("Product loading failed: "+(err.message||String(err)));}
   try{
-    const or=await withTimeout(db.from("orders").select("*,order_items(*)").order("created_at",{ascending:false}).limit(500),"Orders");
+    const or=await withTimeout(db.from("orders").select("*,order_items(*)").order("created_at",{ascending:false}).range(orderPage*ORDER_PAGE_SIZE,(orderPage+1)*ORDER_PAGE_SIZE-1),"Orders");
     if(or.error) throw or.error;
     function orderDateKey(value){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));}
     function orderDateLabel(key){const [y,m,d]=key.split("-").map(Number);return new Date(Date.UTC(y,m-1,d,6)).toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"});}
