@@ -6,6 +6,8 @@
 <div class="admin-tabs"><button type="button" id="showOrdersTab" class="active">Manage Orders</button><button type="button" id="showPricesTab" class="secondary">Manage Prices</button></div><div id="adminOrdersPanel"><section class="panel"><div class="row"><h2>Orders Date-wise</h2><span class="muted">हर तारीख के ऑर्डर अलग, क्रम संख्या के साथ</span></div><div id="orders">Loading...</div></section></div><section id="adminPricesPanel" class="panel hidden"><h2>Manage Product Prices</h2><p class="muted">For Milk, set the separate 1 Crate Price. Retailer page will show only crate price. Dahi and Paneer remain per-piece.</p><div id="products">Loading...</div></section></section></main><footer class="foot">© 2026 SNRB ENTERPRISES · Private Admin Portal</footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script><script>const db=window.supabase.createClient("https://sfkmrbokbbtrmndwspnv.supabase.co","sb_publishable_UYu1hUzIXPIzW1RNd1BzuQ_TzM6kpIx");function esc(v){return String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;", "\"":"&quot;"}[c]));}function say(id,t){document.getElementById(id).textContent=t;}</script>
 <script>
 let adminUser=null;
+let orderPage=0;
+const ORDER_PAGE_SIZE=100;
 async function requireAdmin(){
   try{
     const {data:{session},error}=await db.auth.getSession();
@@ -39,7 +41,7 @@ async function loadAdmin(){
   ob.textContent="Connecting to orders...";
   pb.textContent="Connecting to products...";
   pb.onclick=event=>{const button=event.target.closest("button[data-save-product]");if(button){event.preventDefault();saveProduct(button.dataset.saveProduct);}};
-  const productOrder=["COW-MILK-500G","COW-MILK-1KG","ST-MILK-500G","ST-MILK-1KG","GOLD-500G","GOLD-1KG","DAHI-80G","DAHI-200G","DAHI-400G","DAHI-1KG","DAHI-5KG","DAHI-15KG","PANEER-200G"];
+  const productOrder=["COW-MILK-500G","COW-MILK-1KG","ST-MILK-500G","ST-MILK-1KG","GOLD-500G","GOLD-1KG","DAHI-200G","DAHI-400G","DAHI-1KG","DAHI-5KG","DAHI-15KG","PANEER-200G"];
   const withTimeout=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" request timed out after 12 seconds")),12000))]);
   stage("Admin authenticated. Loading products…");
   try{
@@ -58,8 +60,23 @@ async function loadAdmin(){
     (or.data||[]).forEach(o=>{const key=orderDateKey(o.created_at);(groups[key]??=[]).push(o);});
     const dates=Object.keys(groups).sort((x,y)=>y.localeCompare(x));
     ob.innerHTML=dates.map(key=>'<section class="item"><div class="row"><h3>'+orderDateLabel(key)+'</h3><strong>'+groups[key].length+' Orders</strong></div>'+groups[key].sort((x,y)=>new Date(x.created_at)-new Date(y.created_at)).map((o,index)=>'<div class="item"><strong>'+(index+1)+'. '+esc(o.shop_name_snapshot||"Shop not named")+' · Order #'+esc(o.order_number)+'</strong><small>'+esc(o.contact_phone_snapshot)+' · '+new Date(o.created_at).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",second:"2-digit"})+'</small><ul>'+(o.order_items||[]).map(i=>"<li>"+esc(i.product_name_snapshot)+" · "+esc(i.pack_size_snapshot)+" × "+i.quantity+" · Rate: "+(i.unit_price_snapshot==null?"Unavailable (old order)":"₹"+Number(i.unit_price_snapshot).toFixed(2))+" · Total: "+(i.line_total==null?"Unavailable (old order)":"₹"+Number(i.line_total).toFixed(2))+"</li>").join("")+'</ul><strong>Order subtotal: '+(o.subtotal==null?"Not available":"₹"+Number(o.subtotal).toFixed(2))+'</strong><label>Order status</label><select id="status'+o.id+'"><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="processing">Processing</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select><div id="orderActionStatus'+o.id+'" class="status" style="display:none"></div><div class="actions"><button type="button" data-order-action="update" data-order-id="'+esc(o.id)+'">Update Order</button><button type="button" class="danger" data-order-action="delete" data-order-id="'+esc(o.id)+'" data-order-number="'+esc(o.order_number)+'" data-shop-name="'+esc(o.shop_name_snapshot||"Shop not named")+'">Delete Order</button></div></div>').join("")+'</section>').join("")||"No orders yet.";
+    const pager=document.createElement("div");
+    pager.className="actions";
+    pager.style.justifyContent="space-between";
+    pager.style.alignItems="center";
+    pager.style.margin="14px 0";
+    const prev=document.createElement("button");
+    prev.type="button";prev.className="secondary";prev.textContent="← Newer Orders";
+    prev.disabled=orderPage===0;prev.dataset.pageAction="prev";
+    const pageLabel=document.createElement("span");
+    pageLabel.className="muted";
+    pageLabel.textContent="Page "+(orderPage+1)+" · "+(or.data||[]).length+" orders loaded";
+    const next=document.createElement("button");
+    next.type="button";next.className="secondary";next.textContent="Older Orders →";
+    next.disabled=(or.data||[]).length<ORDER_PAGE_SIZE;next.dataset.pageAction="next";
+    pager.append(prev,pageLabel,next);ob.appendChild(pager);
     (or.data||[]).forEach(o=>{const e=document.getElementById("status"+o.id);if(e)e.value=o.status;});
-    ob.onclick=event=>{const button=event.target.closest("button[data-order-action]");if(!button)return;event.preventDefault();const id=button.dataset.orderId;if(button.dataset.orderAction==="update")saveOrder(id);else if(button.dataset.orderAction==="delete")deleteOrder(id,button.dataset.orderNumber,button.dataset.shopName);};
+    ob.onclick=event=>{const pageButton=event.target.closest("button[data-page-action]");if(pageButton){orderPage=Math.max(0,orderPage+(pageButton.dataset.pageAction==="next"?1:-1));loadAdmin();return;}const button=event.target.closest("button[data-order-action]");if(!button)return;event.preventDefault();const id=button.dataset.orderId;if(button.dataset.orderAction==="update")saveOrder(id);else if(button.dataset.orderAction==="delete")deleteOrder(id,button.dataset.orderNumber,button.dataset.shopName);};
     stage("Dashboard ready. "+(prodCountText())+" Orders: "+(or.data||[]).length+".");
   }catch(err){ob.textContent="ORDERS ERROR: "+(err.message||String(err));stage("Orders loading failed: "+(err.message||String(err)));}
   function prodCountText(){return "Products section checked.";}
